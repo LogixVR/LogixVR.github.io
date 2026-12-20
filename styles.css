@@ -1024,7 +1024,6 @@ body[data-accent] .accent-toggle { border-color:rgba(var(--accent-rgb),.55); }
 .opening-skip{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:11px 16px;border:1px solid #444;background:rgba(10,10,10,.55);color:#ddd;font-size:.61rem;font-weight:850;letter-spacing:.16em;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
 .opening-skip:hover{border-color:#eee;background:#eee;color:#050505}
 .opening-screen.is-gone{pointer-events:none}
-body.opening-active{overflow:hidden}
 body.opening-active .site-header{visibility:hidden}
 @keyframes opening-breathe{0%,100%{transform:scale(1);filter:drop-shadow(0 0 18px rgba(255,255,255,.18)) drop-shadow(0 18px 34px rgba(255,255,255,.08))}50%{transform:scale(1.025);filter:drop-shadow(0 0 30px rgba(255,255,255,.3)) drop-shadow(0 20px 42px rgba(255,255,255,.13))}}
 @keyframes opening-line{0%,100%{transform:scaleX(.55);opacity:.45}50%{transform:scaleX(1);opacity:1}}
