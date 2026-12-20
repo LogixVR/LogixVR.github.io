@@ -9,11 +9,13 @@
   <meta property="og:description" content="Independent game development studio. Original games, immersive experiences, and creative collaboration.">
   <meta property="og:type" content="website">
   <title>LOGIX — Independent Game Studio</title>
-  <link rel="icon" type="image/webp" href="Logix.png">
+  <link rel="icon" type="image/png" href="Logix.png">
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
 <body>
+  <div class="cursor-follower" aria-hidden="true"><img src="https://static.thenounproject.com/png/4670256-200.png" alt=""></div>
+  <div class="page-noise" aria-hidden="true"></div>
   <header class="site-header">
     <nav class="nav container" aria-label="Main navigation">
       <a class="wordmark" href="#home" aria-label="LOGIX home">LOGIX<span>.</span></a>
@@ -22,63 +24,66 @@
         <a href="#work">Our work</a>
         <a href="#contact">Contact</a>
       </div>
-      <a class="nav-contact" href="https://github.com/LogixVR" target="_blank" rel="noopener noreferrer">Visit GitHub ↗</a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
-        <span>☰</span><span>Menu</span>
-      </button>
+      <a class="nav-contact" href="https://github.com/LogixVR" target="_blank" rel="noopener noreferrer">Visit GitHub <span>↗</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span>☰</span><span>Menu</span></button>
     </nav>
   </header>
 
   <main>
     <section class="hero" id="home">
+      <div class="hero-orbit orbit-one"></div>
+      <div class="hero-orbit orbit-two"></div>
       <div class="container hero-grid">
         <div class="hero-content reveal">
           <div class="eyebrow"><span></span> Independent game development studio</div>
-          <h1>Made for<br>the love of<br><span>games.</span></h1>
-          <p class="hero-copy">LOGIX is an independent game studio creating original games and immersive experiences. We bring ideas to life with a focus on thoughtful design, memorable worlds, and the people who play them.</p>
+          <h1>Made for<br>the love of<br><span class="title-outline">games.</span></h1>
+          <p class="hero-copy">We’re LOGIX. We make games, experiment with ideas, and build things we’re excited to share. There’s always something new taking shape around here.</p>
           <div class="hero-actions">
-            <a class="button button-light" href="#work">Explore our work <span>↘</span></a>
-            <a class="button button-outline" href="#studio">About the studio</a>
+            <a class="button button-light magnetic" href="#work">See what we’re making <span>↘</span></a>
+            <a class="button button-outline magnetic" href="#studio">A little about us</a>
           </div>
+          <div class="hero-note"><span class="scroll-line"></span> SCROLL TO EXPLORE</div>
         </div>
-
         <div class="hero-visual reveal">
-          <div class="hero-image-frame">
+          <div class="hero-image-frame tilt-card">
+            <div class="image-topline"><span>FIG. 001</span><span>LOGIX / EST. IN MOTION</span></div>
             <img class="hero-image" src="Logix.png" alt="LOGIX LX monogram in white against a black monochrome textured background">
-            <div class="image-caption">
-              <span>LOGIX / Studio identity</span>
-              <span>Black · White · Form</span>
-            </div>
+            <div class="image-caption"><span>Built around ideas.</span><span>Black · White · Form</span></div>
           </div>
+          <div class="visual-index">LX<span> / 001</span></div>
         </div>
       </div>
     </section>
 
     <div class="intro-strip" aria-label="Studio focus">
-      <div class="container strip-inner">
-        <span class="strip-item"><span>01</span> Original games</span>
-        <span class="strip-item"><span>02</span> Immersive experiences</span>
-        <span class="strip-item"><span>03</span> Creative collaboration</span>
-        <span class="strip-item"><span>04</span> Made for players</span>
+      <div class="strip-track">
+        <div class="strip-inner">
+          <span class="strip-item">Original games <b>✳</b></span>
+          <span class="strip-item">Big ideas <b>✳</b></span>
+          <span class="strip-item">Creative collaboration <b>✳</b></span>
+          <span class="strip-item">Made for players <b>✳</b></span>
+          <span class="strip-item">Original games <b>✳</b></span>
+          <span class="strip-item">Big ideas <b>✳</b></span>
+          <span class="strip-item">Creative collaboration <b>✳</b></span>
+          <span class="strip-item">Made for players <b>✳</b></span>
+        </div>
       </div>
     </div>
 
     <section class="section" id="studio">
       <div class="container">
         <div class="section-heading reveal">
-          <div><div class="section-kicker">01 / The studio</div><h2>Independent by nature.<br>Creative by design.</h2></div>
-          <div class="section-number">WHO WE ARE</div>
+          <div><div class="section-kicker">01 / The studio</div><h2>Small team energy.<br><span class="muted-heading">Big imagination.</span></h2></div>
+          <div class="section-number">WHO WE ARE <span>↘</span></div>
         </div>
-
         <div class="studio-grid reveal">
-          <p class="studio-statement">We believe great games begin with a good idea — and become special through the details.</p>
-          <p class="studio-copy">LOGIX is an independent game development studio focused on creating original games and interactive experiences. From early concepts to the finished experience, we build with curiosity, creativity, and players in mind. We’re always experimenting, improving, and looking for new ideas to bring to life.</p>
+          <p class="studio-statement">A good idea can turn into something people remember. That’s what we’re here for.</p>
+          <p class="studio-copy">LOGIX is an independent game development studio working on original games and interactive experiences. We like trying things, learning as we go, and sweating the details that make a game feel right. We’re always open to meeting other creative people, too.</p>
         </div>
-
         <div class="studio-values reveal">
-          <article class="value-card"><span class="value-index">01 / CREATE</span><h3>Original ideas</h3><p>Building games and worlds of our own.</p></article>
-          <article class="value-card"><span class="value-index">02 / REFINE</span><h3>Attention to detail</h3><p>Thoughtful design at every stage.</p></article>
-          <article class="value-card"><span class="value-index">03 / CONNECT</span><h3>Creative together</h3><p>Open to great people and collaborations.</p></article>
+          <article class="value-card"><span class="value-index">01 / CREATE</span><div class="value-symbol">✳</div><h3>Make something new</h3><p>Fresh ideas, original worlds, and plenty of experimenting.</p></article>
+          <article class="value-card"><span class="value-index">02 / REFINE</span><div class="value-symbol">⌁</div><h3>Get the details right</h3><p>Little touches matter. We keep tweaking until it feels right.</p></article>
+          <article class="value-card"><span class="value-index">03 / CONNECT</span><div class="value-symbol">↗</div><h3>Build together</h3><p>Good creative work gets even better when people share ideas.</p></article>
         </div>
       </div>
     </section>
@@ -86,20 +91,21 @@
     <section class="section work-section" id="work">
       <div class="container">
         <div class="section-heading reveal">
-          <div><div class="section-kicker">02 / Selected work</div><h2>In the making.</h2></div>
-          <div class="section-number">CURRENT PROJECT</div>
+          <div><div class="section-kicker">02 / What we’re working on</div><h2>Currently in the works<span class="title-dot">.</span></h2></div>
+          <div class="section-number">CURRENT PROJECT <span>↘</span></div>
         </div>
-
-        <article class="project-card reveal">
+        <article class="project-card reveal tilt-card">
           <div class="project-visual">
-            <div class="project-monogram">H/R</div>
+            <div class="project-grid-lines"></div>
+            <div class="project-monogram">H<span>/</span>R</div>
             <small>LOGIX ORIGINAL PROJECT</small>
+            <div class="project-corner">PROJECT<br>001</div>
           </div>
           <div class="project-info">
-            <div class="project-status">Featured project · In development</div>
+            <div class="project-status"><span class="status-dot"></span> Featured project · In development</div>
             <h3>Huss Rooms</h3>
-            <p>A game project currently taking shape at LOGIX. More information, media, and updates will be shared as development progresses.</p>
-            <div class="project-meta"><span>Original IP</span><span>In development</span></div>
+            <p>One of the projects we’re putting together at LOGIX. It’s still being built, so there’s more to come. We’ll share new details and updates as things take shape.</p>
+            <div class="project-meta"><span>Original project</span><span>In development</span></div>
           </div>
         </article>
       </div>
@@ -108,12 +114,13 @@
     <section class="contact-section" id="contact">
       <div class="container">
         <div class="contact-panel reveal">
-          <div>
-            <div class="section-kicker">03 / Get in touch</div>
-            <h2>Good games are<br>better together.</h2>
-            <p>Interested in collaborating, following our projects, or connecting with the studio? Find LOGIX on GitHub.</p>
+          <div class="contact-mark">LX</div>
+          <div class="contact-copy">
+            <div class="section-kicker">03 / Say hello</div>
+            <h2>Got an idea?<br>Let’s hear it.</h2>
+            <p>Want to work together, follow what we’re making, or just say hi? We’d be glad to hear from you.</p>
           </div>
-          <a class="button button-light contact-action" href="https://github.com/LogixVR" target="_blank" rel="noopener noreferrer">Connect with LOGIX <span>↗</span></a>
+          <a class="button button-light contact-action magnetic" href="https://github.com/LogixVR" target="_blank" rel="noopener noreferrer">Find us on GitHub <span>↗</span></a>
         </div>
       </div>
     </section>
@@ -121,12 +128,9 @@
 
   <footer class="site-footer">
     <div class="container footer-row">
-      <a class="footer-brand" href="#home">LOGIX.</a>
-      <span>Independent Game Development Studio · © <span id="year"></span> LOGIX</span>
-      <div class="footer-links">
-        <a href="https://github.com/LogixVR" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        <a href="#home">Back to top ↑</a>
-      </div>
+      <a class="footer-brand" href="#home">LOGIX<span>.</span></a>
+      <span>Independent game studio <span class="footer-separator">/</span> © <span id="year"></span> LOGIX</span>
+      <div class="footer-links"><a href="https://github.com/LogixVR" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#home">Back to top ↑</a></div>
     </div>
   </footer>
 </body>
