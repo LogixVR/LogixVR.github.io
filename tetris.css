@@ -36,3 +36,5 @@
 .tetris-feed-item strong{display:block;font-size:.68rem}
 .tetris-feed-item span{display:block;color:#999;font-size:.68rem;overflow-wrap:anywhere}
 @media(max-width:700px){.tetris-section{padding:76px 0 82px}.tetris-heading{align-items:flex-start;flex-direction:column}.tetris-launch-card{align-items:flex-start;flex-direction:column;padding:24px}.tetris-game{padding:13px}.tetris-layout{grid-template-columns:1fr;gap:16px}.tetris-sidebar{grid-template-columns:repeat(3,minmax(0,1fr))}.tetris-next,.tetris-controls,.tetris-feed{grid-column:1/-1}}
+
+.tetris-next p,.tetris-feed-item span{white-space:pre-wrap;overflow-wrap:anywhere}
