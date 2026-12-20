@@ -3,58 +3,585 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090909">
-  <meta name="description" content="LOGIX is an independent game development studio creating memorable games and interactive experiences.">
+  <meta name="theme-color" content="#080a08">
+  <meta name="description" content="LOGIX is an independent game development studio creating original games and immersive experiences.">
+  <meta property="og:title" content="LOGIX — Independent Game Studio">
+  <meta property="og:description" content="We make games, build worlds, and bring ideas to life.">
+  <meta property="og:type" content="website">
   <title>LOGIX — Independent Game Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23080a08'/%3E%3Cpath d='M17 14h11v27h22v10H17z' fill='%23f4f5f0'/%3E%3Ccircle cx='49' cy='49' r='6' fill='%23c7ff4a'/%3E%3C/svg%3E">
   <style>
-    :root{color-scheme:dark;--bg:#090909;--line:#252525;--muted:#a5a5a5;--text:#f5f5f5;--accent:#c7ff3d}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
-    a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 44px));margin:auto}
-    header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;position:sticky;top:0;background:#090909ed;backdrop-filter:blur(14px);z-index:5}
-    nav{display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{font-size:1.25rem;font-weight:950;letter-spacing:.2em}.brand span{color:var(--accent)}
-    .links{display:flex;gap:28px;color:#c4c4c4;font-size:.9rem}.links a:hover{color:var(--accent)}
-    .hero{min-height:650px;display:flex;align-items:center;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
-    .hero:before{content:"";position:absolute;width:620px;height:620px;right:-130px;top:20px;border:1px solid #292929;border-radius:50%;box-shadow:0 0 0 55px #ffffff04,0 0 0 110px #ffffff03}
-    .hero:after{content:"";position:absolute;width:390px;height:390px;right:-15px;top:135px;border:1px solid #363636;transform:rotate(45deg)}
-    .hero-content{position:relative;z-index:1;max-width:720px;padding:100px 0}.eyebrow{color:var(--accent);font-size:.75rem;font-weight:850;letter-spacing:.22em;text-transform:uppercase}
-    h1{font-size:clamp(4.2rem,11vw,8.8rem);line-height:.88;letter-spacing:-.085em;margin:26px 0 24px;font-weight:950}
-    .lead{font-size:clamp(1.05rem,2vw,1.3rem);color:#b9b9b9;max-width:560px}
-    .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:36px}.button{padding:13px 21px;border:1px solid #555;font-weight:750;font-size:.9rem;transition:.2s}.button.primary{background:var(--accent);color:#090909;border-color:var(--accent)}.button:hover{transform:translateY(-2px)}
-    section{padding:100px 0;border-bottom:1px solid var(--line)}.section-top{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:36px}
-    h2{font-size:clamp(2.2rem,5vw,3.6rem);letter-spacing:-.06em;line-height:1.05;margin:12px 0 0}.muted{color:var(--muted)}
-    .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px}.about-grid p{font-size:1.12rem;color:#bcbcbc;margin:0}
-    .game-card{border:1px solid var(--line);background:linear-gradient(135deg,#171717,#0d0d0d);padding:36px;min-height:260px;display:flex;flex-direction:column;justify-content:space-between}
-    .game-mark{font-size:clamp(2.8rem,7vw,5rem);font-weight:950;letter-spacing:-.08em;line-height:.95;margin:20px 0}.tag{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800}
-    .game-bottom{display:flex;justify-content:space-between;align-items:end;gap:20px}.game-bottom p{margin:6px 0 0;color:var(--muted)}
-    .contact{background:#0e0e0e}.contact-box{display:flex;justify-content:space-between;align-items:center;gap:30px}.contact-box p{color:var(--muted);max-width:500px}
-    footer{padding:28px 0;color:#777;font-size:.82rem}.footer-inner{display:flex;justify-content:space-between;gap:20px}
-    @media(max-width:700px){.links{gap:14px;font-size:.78rem}.hero{min-height:570px}.hero:before{right:-420px}.hero:after{right:-300px}.about-grid{grid-template-columns:1fr;gap:22px}.section-top,.contact-box{align-items:start;flex-direction:column}.game-card{padding:25px}.game-bottom{align-items:start;flex-direction:column}.footer-inner{flex-direction:column}}
-    @media(max-width:420px){.links a:nth-child(2){display:none}.wrap{width:calc(100% - 32px)}}
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --bg: #080a08;
+      --surface: #101410;
+      --surface-2: #151b14;
+      --text: #f3f5ef;
+      --muted: #9aa397;
+      --line: rgba(230, 239, 224, .13);
+      --lime: #c7ff4a;
+      --lime-dark: #9fcf2e;
+      --max: 1180px;
+      --mono: "DM Mono", "SFMono-Regular", Consolas, monospace;
+      --sans: "Manrope", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 82% 8%, rgba(119, 158, 57, .10), transparent 32rem),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.menu-open { overflow: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button { color: inherit; font: inherit; }
+    ::selection { color: #080a08; background: var(--lime); }
+    .container { width: min(var(--max), calc(100% - 56px)); margin-inline: auto; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 82px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(8, 10, 8, .82);
+      backdrop-filter: blur(18px);
+    }
+    .nav {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      font-size: 1.3rem;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: .19em;
+    }
+    .brand-dot { color: var(--lime); }
+    .nav-links { display: flex; align-items: center; gap: 34px; }
+    .nav-links a {
+      color: #c2c9bd;
+      font-size: .86rem;
+      font-weight: 600;
+      transition: color .2s ease;
+    }
+    .nav-links a:hover, .nav-links a:focus-visible { color: var(--lime); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border: 1px solid rgba(199, 255, 74, .5);
+      border-radius: 4px;
+      color: var(--lime);
+      font-size: .82rem;
+      font-weight: 800;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+    .nav-cta:hover { background: var(--lime); color: #080a08; border-color: var(--lime); }
+    .menu-toggle { display: none; border: 1px solid var(--line); background: transparent; border-radius: 4px; padding: 9px 11px; cursor: pointer; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 112px 0 92px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero::before {
+      position: absolute;
+      content: "";
+      inset: 0;
+      pointer-events: none;
+      opacity: .22;
+      background-image: linear-gradient(rgba(210, 230, 197, .055) 1px, transparent 1px), linear-gradient(90deg, rgba(210, 230, 197, .055) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(to right, transparent 0%, black 50%, black 100%);
+    }
+    .hero-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(390px, .95fr);
+      align-items: center;
+      gap: 62px;
+    }
+    .kicker, .section-label, .micro-label {
+      color: var(--lime);
+      font-family: var(--mono);
+      font-size: .7rem;
+      font-weight: 500;
+      letter-spacing: .16em;
+      line-height: 1.5;
+      text-transform: uppercase;
+    }
+    .kicker { display: flex; align-items: center; gap: 12px; }
+    .kicker::before { width: 28px; height: 1px; content: ""; background: var(--lime); }
+    h1 {
+      max-width: 720px;
+      margin: 24px 0 25px;
+      font-size: clamp(3.9rem, 7.4vw, 7.05rem);
+      font-weight: 800;
+      letter-spacing: -.085em;
+      line-height: .98;
+    }
+    h1 .accent { color: var(--lime); }
+    .hero-copy {
+      max-width: 530px;
+      margin: 0;
+      color: #adb6a8;
+      font-size: clamp(1rem, 1.45vw, 1.12rem);
+      line-height: 1.85;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin-top: 35px; }
+    .button {
+      display: inline-flex;
+      min-height: 49px;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 19px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-size: .82rem;
+      font-weight: 800;
+      transition: transform .2s ease, background .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { border-color: var(--lime); background: var(--lime); color: #10130a; }
+    .button-primary:hover { border-color: #dcff91; background: #dcff91; }
+    .button-quiet { color: var(--text); background: rgba(255,255,255,.025); }
+    .button-quiet:hover { border-color: rgba(199,255,74,.6); color: var(--lime); }
+    .arrow { font-size: 1.05rem; line-height: 1; }
+
+    .hero-art {
+      position: relative;
+      min-height: 455px;
+      padding: 17px;
+      border: 1px solid rgba(199,255,74,.27);
+      border-radius: 8px;
+      background: linear-gradient(145deg, rgba(29, 40, 24, .82), rgba(10, 14, 10, .94) 64%);
+      box-shadow: 0 28px 90px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.045);
+      isolation: isolate;
+    }
+    .hero-art::before {
+      position: absolute;
+      z-index: -1;
+      content: "";
+      width: 270px;
+      height: 270px;
+      top: 65px;
+      right: 38px;
+      border: 1px solid rgba(199,255,74,.20);
+      border-radius: 50%;
+      box-shadow: 0 0 0 30px rgba(199,255,74,.025), 0 0 0 66px rgba(199,255,74,.018);
+    }
+    .art-top, .art-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .art-top { color: #aeb9a4; font-family: var(--mono); font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; }
+    .art-status { display: inline-flex; align-items: center; gap: 8px; color: var(--lime); }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 13px rgba(199,255,74,.8); }
+    .art-center {
+      position: absolute;
+      inset: 85px 0 95px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .portal {
+      position: relative;
+      width: min(68%, 275px);
+      aspect-ratio: .78;
+      border: 1px solid rgba(199,255,74,.72);
+      border-radius: 48% 48% 10px 10px;
+      transform: perspective(700px) rotateY(-19deg) rotateX(4deg);
+      box-shadow: 0 0 42px rgba(199,255,74,.10), inset 0 0 45px rgba(199,255,74,.07);
+    }
+    .portal::before, .portal::after {
+      position: absolute;
+      content: "";
+      border: 1px solid rgba(199,255,74,.38);
+      border-radius: inherit;
+    }
+    .portal::before { inset: 16px; }
+    .portal::after { inset: 33px; border-color: rgba(199,255,74,.18); }
+    .portal-core {
+      position: absolute;
+      inset: 43% 35% auto;
+      height: 2px;
+      background: var(--lime);
+      box-shadow: 0 0 23px 7px rgba(199,255,74,.35);
+    }
+    .art-word {
+      position: absolute;
+      bottom: 24px;
+      left: 27px;
+      color: rgba(240,247,232,.07);
+      font-size: clamp(3.5rem, 7vw, 6.1rem);
+      font-weight: 800;
+      letter-spacing: -.09em;
+      line-height: .8;
+      pointer-events: none;
+    }
+    .art-bottom { position: absolute; right: 20px; bottom: 18px; left: 20px; padding-top: 13px; border-top: 1px solid var(--line); }
+    .art-bottom strong { font-size: .83rem; letter-spacing: .12em; }
+    .art-bottom span { color: var(--muted); font-family: var(--mono); font-size: .62rem; letter-spacing: .09em; }
+
+    .ticker { border-bottom: 1px solid var(--line); background: #0c100b; }
+    .ticker-inner { display: flex; justify-content: space-between; gap: 22px; padding: 18px 0; }
+    .ticker-item { display: inline-flex; align-items: center; gap: 11px; color: #b1bca9; font-family: var(--mono); font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+    .ticker-item b { color: var(--lime); font-size: .8rem; }
+
+    .section { padding: 112px 0; border-bottom: 1px solid var(--line); }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 45px; }
+    .section-heading h2 {
+      margin: 12px 0 0;
+      font-size: clamp(2.8rem, 5.4vw, 4.8rem);
+      font-weight: 800;
+      letter-spacing: -.075em;
+      line-height: 1;
+    }
+    .section-index { color: #66705f; font-family: var(--mono); font-size: .68rem; letter-spacing: .13em; white-space: nowrap; }
+    .about-layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: 80px; align-items: start; }
+    .about-statement { margin: 0; font-size: clamp(1.35rem, 2.55vw, 2.15rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.4; }
+    .about-statement span { color: var(--lime); }
+    .about-detail { max-width: 620px; margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.9; }
+    .values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 54px; }
+    .value {
+      min-height: 128px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: rgba(255,255,255,.018);
+    }
+    .value-number { color: var(--lime); font-family: var(--mono); font-size: .67rem; }
+    .value h3 { margin: 13px 0 3px; font-size: .97rem; letter-spacing: -.02em; }
+    .value p { margin: 0; color: var(--muted); font-size: .79rem; }
+
+    .games-section { background: linear-gradient(180deg, rgba(199,255,74,.025), transparent 65%); }
+    .game-feature {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      min-height: 425px;
+      overflow: hidden;
+      border: 1px solid rgba(199,255,74,.25);
+      border-radius: 7px;
+      background: #0e130d;
+    }
+    .game-visual {
+      position: relative;
+      display: grid;
+      min-height: 360px;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 50%, rgba(142,184,58,.20), transparent 48%),
+        linear-gradient(135deg, #172016, #0a0e09 75%);
+    }
+    .game-visual::before {
+      position: absolute;
+      inset: 0;
+      content: "";
+      opacity: .28;
+      background-image: linear-gradient(rgba(210,230,197,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(210,230,197,.10) 1px, transparent 1px);
+      background-size: 34px 34px;
+      transform: perspective(480px) rotateX(57deg) scale(1.65) translateY(18%);
+      transform-origin: center bottom;
+    }
+    .game-visual::after {
+      position: absolute;
+      width: 230px;
+      height: 300px;
+      content: "";
+      border: 1px solid rgba(199,255,74,.58);
+      border-radius: 48% 48% 5px 5px;
+      box-shadow: 0 0 50px rgba(199,255,74,.12), inset 0 0 40px rgba(199,255,74,.06);
+      transform: perspective(650px) rotateY(14deg);
+    }
+    .game-visual-label {
+      position: relative;
+      z-index: 1;
+      color: rgba(244,248,238,.9);
+      font-size: clamp(2.8rem, 6vw, 5.5rem);
+      font-weight: 800;
+      letter-spacing: -.09em;
+      line-height: .85;
+      text-align: center;
+      text-shadow: 0 5px 35px rgba(0,0,0,.5);
+    }
+    .game-visual-label span { color: var(--lime); }
+    .game-visual-note { position: absolute; z-index: 2; right: 18px; bottom: 17px; color: #b6c0ac; font-family: var(--mono); font-size: .61rem; letter-spacing: .12em; }
+    .game-info { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(30px, 5vw, 62px); }
+    .game-info h3 { margin: 20px 0 12px; font-size: clamp(2.25rem, 4vw, 3.7rem); font-weight: 800; letter-spacing: -.075em; line-height: 1; }
+    .game-info p { max-width: 390px; margin: 0; color: var(--muted); font-size: .94rem; line-height: 1.85; }
+    .game-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .game-meta span { padding: 7px 10px; border: 1px solid var(--line); border-radius: 3px; color: #b9c2b1; font-family: var(--mono); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; }
+
+    .contact-section { padding: 108px 0 112px; }
+    .contact-panel {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 36px;
+      overflow: hidden;
+      padding: clamp(32px, 6vw, 68px);
+      border: 1px solid rgba(199,255,74,.35);
+      border-radius: 7px;
+      background: linear-gradient(115deg, rgba(199,255,74,.10), rgba(18,24,15,.82) 52%, rgba(14,18,13,.96));
+    }
+    .contact-panel::after {
+      position: absolute;
+      top: -130px;
+      right: -25px;
+      width: 340px;
+      height: 340px;
+      border: 1px solid rgba(199,255,74,.16);
+      border-radius: 50%;
+      box-shadow: 0 0 0 35px rgba(199,255,74,.025), 0 0 0 75px rgba(199,255,74,.018);
+      content: "";
+      pointer-events: none;
+    }
+    .contact-copy { position: relative; z-index: 1; }
+    .contact-copy h2 { margin: 14px 0 12px; font-size: clamp(2.3rem, 5vw, 4.2rem); font-weight: 800; letter-spacing: -.075em; line-height: 1.03; }
+    .contact-copy p { max-width: 480px; margin: 0; color: #aeb8a7; font-size: .93rem; }
+    .contact-action { position: relative; z-index: 1; flex: 0 0 auto; }
+
+    .site-footer { padding: 25px 0 30px; color: #899184; font-size: .75rem; }
+    .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .footer-brand { color: var(--text); font-weight: 800; letter-spacing: .16em; }
+    .footer-brand span { color: var(--lime); }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a:hover { color: var(--lime); }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s ease; }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+      .hero { padding: 82px 0 72px; }
+      .hero-art { width: min(100%, 610px); min-height: 390px; }
+      .art-center { inset-block: 75px 86px; }
+      .about-layout { grid-template-columns: 1fr; gap: 24px; }
+      .game-feature { grid-template-columns: 1fr 1fr; }
+      .ticker-inner { flex-wrap: wrap; justify-content: flex-start; column-gap: 32px; }
+    }
+    @media (max-width: 640px) {
+      .container { width: calc(100% - 36px); }
+      .site-header { height: 70px; }
+      .menu-toggle { display: inline-flex; align-items: center; gap: 9px; font-size: .77rem; font-weight: 700; }
+      .nav-cta { display: none; }
+      .nav-links {
+        position: fixed;
+        inset: 70px 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 10px 18px 20px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(8,10,8,.98);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-8px);
+        transition: opacity .2s ease, transform .2s ease;
+      }
+      .nav-links.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+      .nav-links a { padding: 15px 2px; border-bottom: 1px solid var(--line); font-size: .95rem; }
+      .hero { padding: 70px 0 60px; }
+      h1 { font-size: clamp(3.45rem, 15vw, 5.3rem); }
+      .hero-art { min-height: 335px; padding: 13px; }
+      .hero-art::before { width: 210px; height: 210px; right: 12px; }
+      .portal { width: 58%; }
+      .ticker-inner { gap: 12px 22px; padding: 16px 0; }
+      .ticker-item { font-size: .59rem; }
+      .section { padding: 78px 0; }
+      .section-heading { margin-bottom: 30px; }
+      .section-heading h2 { font-size: clamp(2.6rem, 12vw, 3.8rem); }
+      .values { grid-template-columns: 1fr; margin-top: 35px; }
+      .value { min-height: auto; }
+      .game-feature { grid-template-columns: 1fr; }
+      .game-visual { min-height: 300px; }
+      .game-info { padding: 30px 25px 34px; }
+      .contact-section { padding: 76px 0 82px; }
+      .contact-panel { align-items: flex-start; flex-direction: column; gap: 27px; }
+      .footer-row { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
   </style>
 </head>
 <body>
-  <header><nav class="wrap" aria-label="Main navigation">
-    <a class="brand" href="#home">LOGIX<span>.</span></a>
-    <div class="links"><a href="#about">About</a><a href="#games">Games</a><a href="#contact">Contact</a></div>
-  </nav></header>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="#home" aria-label="LOGIX home">LOGIX<span class="brand-dot">.</span></a>
+      <div class="nav-links" id="nav-links">
+        <a href="#studio">Studio</a>
+        <a href="#games">Our game</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <a class="nav-cta" href="https://github.com/LogixVR" target="_blank" rel="noopener noreferrer">Follow LOGIX <span class="arrow">↗</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+        <span class="menu-icon">☰</span><span>Menu</span>
+      </button>
+    </nav>
+  </header>
+
   <main>
-    <section class="hero" id="home"><div class="wrap"><div class="hero-content">
-      <div class="eyebrow">Independent Game Development Studio</div>
-      <h1>PLAY<br>BEYOND.</h1>
-      <p class="lead">We’re LOGIX — an independent game studio focused on creating memorable games, immersive worlds, and experiences worth sharing.</p>
-      <div class="actions"><a class="button primary" href="#games">Explore our games</a><a class="button" href="#about">Meet LOGIX</a></div>
-    </div></div></section>
-    <section id="about"><div class="wrap">
-      <div class="section-top"><div><div class="eyebrow">Who we are</div><h2>Small team.<br>Big ideas.</h2></div><div class="muted">01 / ABOUT</div></div>
-      <div class="about-grid"><p>LOGIX is an independent game development studio building original games and interactive experiences. We bring ideas to life through creativity, collaboration, and a passion for making games.</p><p>From early concepts to the final player experience, our goal is simple: make things people enjoy playing. We’re always learning, experimenting, and looking for great people to create with.</p></div>
-    </div></section>
-    <section id="games"><div class="wrap">
-      <div class="section-top"><div><div class="eyebrow">What we're making</div><h2>Our games.</h2></div><div class="muted">02 / PROJECTS</div></div>
-      <article class="game-card"><div><div class="tag">Featured project · In development</div><div class="game-mark">HUSS<br>ROOMS</div></div><div class="game-bottom"><div><strong>Huss Rooms</strong><p>A LOGIX game project. More details coming soon.</p></div><span class="tag">LOGIX ORIGINAL</span></div></article>
-    </div></section>
-    <section class="contact" id="contact"><div class="wrap contact-box"><div><div class="eyebrow">Get in touch</div><h2>Let’s create<br>something great.</h2><p>Interested in collaborating, following our projects, or getting in touch with the studio? Find LOGIX on GitHub.</p></div><a class="button primary" href="https://github.com/LogixVR" target="_blank" rel="noopener noreferrer">Visit LOGIX on GitHub ↗</a></div></section>
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <div class="kicker">Independent game development studio</div>
+          <h1>We make<br>games that<br><span class="accent">stay with you.</span></h1>
+          <p class="hero-copy">LOGIX is an independent game studio turning bold ideas into playable experiences. We care about the details, the worlds, and the moments players remember.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#games">Discover our work <span class="arrow">↘</span></a>
+            <a class="button button-quiet" href="#studio">Get to know LOGIX</a>
+          </div>
+        </div>
+
+        <div class="hero-art reveal" aria-label="LOGIX studio artwork">
+          <div class="art-top">
+            <span>LOGIX / STUDIO</span>
+            <span class="art-status"><span class="status-dot"></span> Creating</span>
+          </div>
+          <div class="art-center" aria-hidden="true">
+            <div class="portal"><span class="portal-core"></span></div>
+          </div>
+          <div class="art-word" aria-hidden="true">LX</div>
+          <div class="art-bottom">
+            <strong>BUILT WITH INTENT.</strong>
+            <span>EST. IN CREATIVITY</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-label="Studio focus">
+      <div class="container ticker-inner">
+        <span class="ticker-item"><b>✳</b> Original games</span>
+        <span class="ticker-item"><b>✳</b> Immersive worlds</span>
+        <span class="ticker-item"><b>✳</b> Creative collaboration</span>
+        <span class="ticker-item"><b>✳</b> Made for players</span>
+      </div>
+    </div>
+
+    <section class="section" id="studio">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div><div class="section-label">01 / The studio</div><h2>Ideas into<br>experiences.</h2></div>
+          <div class="section-index">WHO WE ARE</div>
+        </div>
+        <div class="about-layout reveal">
+          <p class="about-statement">Not just making games.<br><span>Making something worth playing.</span></p>
+          <p class="about-detail">LOGIX is an independent game development studio focused on creating original games and interactive experiences. From the first idea to the final detail, we build with curiosity, creativity, and players in mind. We’re always experimenting, improving, and looking for new ideas to bring to life.</p>
+        </div>
+        <div class="values reveal">
+          <article class="value"><span class="value-number">01 — CREATE</span><h3>Original ideas</h3><p>Building our own games and worlds.</p></article>
+          <article class="value"><span class="value-number">02 — REFINE</span><h3>Care in the details</h3><p>Thoughtful design from start to finish.</p></article>
+          <article class="value"><span class="value-number">03 — CONNECT</span><h3>Made together</h3><p>Open to good people and creative collaborations.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section games-section" id="games">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div><div class="section-label">02 / In development</div><h2>Current project.</h2></div>
+          <div class="section-index">A LOGIX ORIGINAL</div>
+        </div>
+        <article class="game-feature reveal">
+          <div class="game-visual" role="img" aria-label="Stylized abstract portal artwork for Huss Rooms">
+            <div class="game-visual-label">HUSS<br><span>ROOMS</span></div>
+            <span class="game-visual-note">LOGIX PROJECT / 001</span>
+          </div>
+          <div class="game-info">
+            <div class="micro-label">Featured game · In development</div>
+            <h3>Huss Rooms</h3>
+            <p>One of the projects taking shape at LOGIX. We’re working on bringing this experience to life — more details will be shared as development moves forward.</p>
+            <div class="game-meta"><span>LOGIX original</span><span>In development</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="contact-section" id="contact">
+      <div class="container">
+        <div class="contact-panel reveal">
+          <div class="contact-copy">
+            <div class="section-label">03 / Connect</div>
+            <h2>Have something<br>great in mind?</h2>
+            <p>We’re always interested in meeting creative people and hearing about new ideas. Follow the studio and see what we’re building.</p>
+          </div>
+          <a class="button button-primary contact-action" href="https://github.com/LogixVR" target="_blank" rel="noopener noreferrer">Connect with LOGIX <span class="arrow">↗</span></a>
+        </div>
+      </div>
+    </section>
   </main>
-  <footer><div class="wrap footer-inner"><span>© <span id="year"></span> LOGIX. All rights reserved.</span><span>Independent Game Development Studio</span></div></footer>
-  <script>document.getElementById("year").textContent=new Date().getFullYear();</script>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <a class="footer-brand" href="#home">LOGIX<span>.</span></a>
+      <span>Independent Game Development Studio · © <span id="year"></span> LOGIX</span>
+      <div class="footer-links"><a href="https://github.com/LogixVR" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#home">Back to top ↑</a></div>
+    </div>
+  </footer>
+
+  <script>
+    const year = document.getElementById("year");
+    year.textContent = new Date().getFullYear();
+
+    const menuButton = document.querySelector(".menu-toggle");
+    const navLinks = document.getElementById("nav-links");
+    const closeMenu = () => {
+      navLinks.classList.remove("is-open");
+      menuButton.setAttribute("aria-expanded", "false");
+      document.body.classList.remove("menu-open");
+    };
+
+    menuButton.addEventListener("click", () => {
+      const isOpen = navLinks.classList.toggle("is-open");
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+      document.body.classList.toggle("menu-open", isOpen);
+    });
+
+    navLinks.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeMenu);
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 640) closeMenu();
+    });
+
+    const revealItems = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const observer = new IntersectionObserver((entries, activeObserver) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            activeObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealItems.forEach((item) => observer.observe(item));
+    } else {
+      revealItems.forEach((item) => item.classList.add("is-visible"));
+    }
+  </script>
 </body>
 </html>
