@@ -409,23 +409,135 @@ if (openingScreen) {
   }
 }
 
+
+const siteFooter = document.querySelector(".site-footer");
 let footerBounceReady = true;
 let footerBounceTimer = 0;
-const siteFooter = document.querySelector(".site-footer");
-const checkFooterBounce = () => {
-  if (!siteFooter || reduceMotion) return;
-  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-  const atBottom = scrollable > 0 && window.scrollY >= scrollable - 10;
-  if (atBottom && footerBounceReady) {
-    footerBounceReady = false;
-    siteFooter.classList.remove("bottom-bounce");
-    void siteFooter.offsetWidth;
-    siteFooter.classList.add("bottom-bounce");
-    clearTimeout(footerBounceTimer);
-    footerBounceTimer = setTimeout(() => siteFooter.classList.remove("bottom-bounce"), 1000);
-  } else if (!atBottom && window.scrollY < scrollable - 100) {
-    footerBounceReady = true;
-  }
+let footerLastScrollY = window.scrollY;
+
+const triggerFooterBounce = () => {
+  if (!siteFooter || reduceMotion || !footerBounceReady) return;
+  footerBounceReady = false;
+  siteFooter.classList.remove("bottom-bounce");
+  void siteFooter.offsetHeight;
+  siteFooter.classList.add("bottom-bounce");
+  clearTimeout(footerBounceTimer);
+  footerBounceTimer = window.setTimeout(() => siteFooter.classList.remove("bottom-bounce"), 1250);
 };
-window.addEventListener("scroll", checkFooterBounce, { passive: true });
-window.addEventListener("resize", checkFooterBounce, { passive: true });
+
+const checkFooterBounce = () => {
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const atBottom = maxScroll > 0 && window.scrollY >= maxScroll - 8;
+  if (!atBottom && window.scrollY < maxScroll - 90) footerBounceReady = true;
+  footerLastScrollY = window.scrollY;
+};
+window.addEventListener("scroll", checkFooterBounce, {passive:true});
+window.addEventListener("wheel", (event) => {
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  if (event.deltaY > 0 && maxScroll > 0 && window.scrollY >= maxScroll - 12) triggerFooterBounce();
+}, {passive:true});
+window.addEventListener("touchend", () => {
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  if (maxScroll > 0 && window.scrollY >= maxScroll - 8) triggerFooterBounce();
+}, {passive:true});
+window.addEventListener("resize", checkFooterBounce, {passive:true});
+
+const contextMenu = document.getElementById("logix-context-menu");
+const contextBackdrop = document.getElementById("logix-context-backdrop");
+const contextItems = [...(contextMenu?.querySelectorAll('[role="menuitem"]') || [])];
+let contextReturnFocus = null;
+
+const closeContextMenu = (restoreFocus = false) => {
+  if (!contextMenu || contextMenu.hidden) return;
+  contextMenu.hidden = true;
+  contextBackdrop.hidden = true;
+  document.body.classList.remove("context-menu-open");
+  if (restoreFocus) contextReturnFocus?.focus?.();
+};
+
+const openContextMenu = (x, y) => {
+  if (!contextMenu || !contextItems.length) return;
+  contextReturnFocus = document.activeElement;
+  contextMenu.hidden = false;
+  contextBackdrop.hidden = false;
+  document.body.classList.add("context-menu-open");
+  const menuWidth = contextMenu.offsetWidth;
+  const menuHeight = contextMenu.offsetHeight;
+  contextMenu.style.left = Math.max(10, Math.min(x, window.innerWidth - menuWidth - 10)) + "px";
+  contextMenu.style.top = Math.max(10, Math.min(y, window.innerHeight - menuHeight - 10)) + "px";
+  contextItems[0].focus();
+};
+
+document.addEventListener("contextmenu", (event) => {
+  if (event.target.closest("input, textarea, select, [contenteditable='true']")) return;
+  event.preventDefault();
+  openContextMenu(event.clientX, event.clientY);
+});
+
+contextMenu?.addEventListener("click", (event) => {
+  const item = event.target.closest('[role="menuitem"]');
+  if (!item) return;
+  const destination = item.dataset.jump;
+  if (destination) {
+    document.querySelector(destination)?.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block:"start"});
+  } else if (item.dataset.action === "top") {
+    window.scrollTo({top:0,behavior:reduceMotion ? "auto" : "smooth"});
+  } else if (item.dataset.action === "copy") {
+    navigator.clipboard?.writeText(window.location.href).then(() => {
+      item.classList.add("is-done");
+      item.lastChild.textContent = " Copied!";
+      setTimeout(() => { item.classList.remove("is-done"); item.lastChild.textContent = " Copy page link"; }, 1400);
+    }).catch(() => {});
+  }
+  closeContextMenu();
+});
+
+contextBackdrop?.addEventListener("click", () => closeContextMenu());
+contextMenu?.addEventListener("keydown", (event) => {
+  const current = contextItems.indexOf(document.activeElement);
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    const direction = event.key === "ArrowDown" ? 1 : -1;
+    contextItems[(current + direction + contextItems.length) % contextItems.length].focus();
+  } else if (event.key === "Home") {
+    event.preventDefault(); contextItems[0].focus();
+  } else if (event.key === "End") {
+    event.preventDefault(); contextItems[contextItems.length - 1].focus();
+  } else if (event.key === "Escape") {
+    event.preventDefault(); closeContextMenu(true);
+  } else if (event.key === "Tab") {
+    closeContextMenu();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && contextMenu && !contextMenu.hidden) {
+    event.preventDefault(); closeContextMenu(true); return;
+  }
+  if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+    const focused = document.activeElement;
+    if (focused && focused !== document.body) {
+      event.preventDefault();
+      const rect = focused.getBoundingClientRect();
+      openContextMenu(rect.left + rect.width / 2, rect.bottom);
+    }
+  }
+});
+
+contextItems.forEach((item) => {
+  item.addEventListener("mouseenter", () => item.focus());
+});
+
+const mainNavLinks = [...document.querySelectorAll(".nav-links a")];
+mainNavLinks.forEach((link, index) => {
+  link.addEventListener("keydown", (event) => {
+    if (!["ArrowRight","ArrowLeft","Home","End"].includes(event.key)) return;
+    event.preventDefault();
+    let next = index;
+    if (event.key === "ArrowRight") next = (index + 1) % mainNavLinks.length;
+    if (event.key === "ArrowLeft") next = (index - 1 + mainNavLinks.length) % mainNavLinks.length;
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = mainNavLinks.length - 1;
+    mainNavLinks[next].focus();
+  });
+});
