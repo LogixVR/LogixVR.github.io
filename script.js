@@ -253,3 +253,74 @@ document.addEventListener("keydown",(event)=>{
     accentToggle.setAttribute("aria-expanded","false");
   }
 });
+
+
+
+const lab = (() => {
+  const $ = (id) => document.getElementById(id);
+  const names = {
+    Adventure:["The Last Signal","A Map of Elsewhere","Beyond the Quiet","The Borrowed Horizon","A Place Between"],
+    Horror:["DON'T LOOK BACK","The Hollow Frequency","Room Zero","Something Underneath","The Quiet Shift"],
+    Platformer:["One More Orbit","Gravity Has Left","Tiny Giant","The Long Way Up","Between Platforms"],
+    "Co-op":["Two Minds, One Door","Shared Reality","The Other Half","Double Exposure","Together, Apart"],
+    Simulation:["Little Worlds","After Hours","The Good Work","A Life in Pieces","Somewhere to Be"],
+    Puzzle:["The Shape of Silence","Pattern / Break","A Different Angle","The Missing Rule","No Straight Lines"],
+    Roguelike:["One More Run","Ashes & Echoes","The Unfinished Path","Last Attempt","The Loop Below"],
+    Rhythm:["Frequency Found","Pulse Theory","Out of Time","The Sound Between","Beat / Repeat"]
+  };
+  const mechanics=["Every action changes the layout of the world, so the safest route may disappear behind you.","Players can trade abilities, but each trade permanently changes how the level behaves.","Time only moves when the player moves, turning every decision into a risk.","The environment remembers repeated actions and begins responding to the player's habits.","Objects have two states, and switching between them reveals entirely different paths.","Sound becomes a physical tool: quiet spaces hide secrets, while loud actions reshape the level."];
+  const loops=["Explore a shifting space, collect fragments, combine what you find, and unlock a new route.","Read the environment, test a theory, solve a layered challenge, then push deeper.","Gather resources, make a risky upgrade choice, and see how far the next run takes you.","Coordinate with the world, discover its rules, and turn those rules into your advantage.","Find a signal, follow its clues, and use each discovery to change the next encounter."];
+  const worlds=["A half-abandoned research station built around an impossible machine.","A coastal town where the tide reveals places that should not exist.","A huge quiet structure made from mismatched rooms and forgotten objects.","A bright, artificial world with something strange hiding just outside its borders.","A network of floating islands connected by unstable passages.","An underground archive where every room tells a different version of the same story."];
+  const challenges=["Cross the opening area without using the most obvious route.","Recover a missing component while the level changes around you.","Solve a problem with only the tools you chose to bring.","Reach a safe point before your last useful resource runs out.","Work out which part of the environment is lying to you."];
+  const moods=["Dreamlike","Unsettling","Cozy","Chaotic","Mysterious","Futuristic","Minimal"];
+  const platforms=["PC","VR","Mobile","Console","Web","Handheld"];
+  const players=["Solo","Two players","Up to four","Massive shared world"];
+  const pick=(arr)=>arr[Math.floor(Math.random()*arr.length)];
+  const choose=(value,arr)=>value==="surprise"?pick(arr):value;
+  const getGenre=()=>{const value=$("lab-genre").value;return value==="surprise"?pick(Object.keys(names)):value;};
+  let current=null;
+  const make=()=>{
+    const genre=getGenre(),platform=choose($("lab-platform").value,platforms),mood=choose($("lab-mood").value,moods),playerCount=choose($("lab-players").value,players);
+    const title=pick(names[genre]||names.Adventure),world=pick(worlds),twist=pick(mechanics),loop=pick(loops),challenge=pick(challenges);
+    const logline="A "+mood.toLowerCase()+" "+genre.toLowerCase()+" experience for "+playerCount.toLowerCase()+" on "+platform+", set in "+world.toLowerCase()+" The rules are simple at first. The consequences aren't.";
+    const seed=Math.random().toString(36).slice(2,7).toUpperCase();
+    return {title,genre,platform,mood,playerCount,world,twist,loop,challenge,logline,seed,created:Date.now()};
+  };
+  const brief=(idea)=>"LOGIX LAB — GAME CONCEPT\n"+idea.title+"\n\nGENRE: "+idea.genre+"\nPLATFORM: "+idea.platform+"\nATMOSPHERE: "+idea.mood+"\nPLAYERS: "+idea.playerCount+"\nSEED: "+idea.seed+"\n\nPITCH\n"+idea.logline+"\n\nCORE LOOP\n"+idea.loop+"\n\nSIGNATURE TWIST\n"+idea.twist+"\n\nTHE WORLD\n"+idea.world+"\n\nFIRST CHALLENGE\n"+idea.challenge;
+  const render=(idea)=>{
+    current=idea;$("lab-empty").hidden=true;$("lab-result").hidden=false;
+    $("lab-seed").textContent="SEED / "+idea.seed;
+    $("lab-result-genre").textContent=idea.genre.toUpperCase()+" / "+idea.mood.toUpperCase();
+    $("lab-result-platform").textContent=idea.platform.toUpperCase()+" · "+idea.playerCount.toUpperCase();
+    $("lab-title").textContent=idea.title;$("lab-logline").textContent=idea.logline;
+    $("lab-loop").textContent=idea.loop;$("lab-twist").textContent=idea.twist;$("lab-world").textContent=idea.world;$("lab-challenge").textContent=idea.challenge;
+    save(idea);
+  };
+  const loadVault=()=>{try{return JSON.parse(localStorage.getItem("logix-lab-vault")||"[]");}catch{return [];}};
+  const save=(idea)=>{
+    const vault=loadVault().filter(item=>item.seed!==idea.seed);vault.unshift(idea);
+    try{localStorage.setItem("logix-lab-vault",JSON.stringify(vault.slice(0,6)));}catch{}
+    drawVault();
+  };
+  const drawVault=()=>{
+    const vault=loadVault(),container=$("lab-vault");container.replaceChildren();
+    if(!vault.length){const empty=document.createElement("p");empty.className="lab-vault-empty";empty.textContent="Your generated ideas will live here on this device.";container.append(empty);return;}
+    vault.forEach(idea=>{
+      const button=document.createElement("button");button.type="button";button.className="lab-vault-item";
+      const info=document.createElement("span"),title=document.createElement("strong"),meta=document.createElement("span");
+      title.textContent=idea.title;meta.textContent=idea.genre.toUpperCase()+" · "+idea.seed;info.append(title,meta);
+      const arrow=document.createElement("b");arrow.textContent="↗";button.append(info,arrow);
+      button.addEventListener("click",()=>{render(idea);$("lab").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});});
+      container.append(button);
+    });
+  };
+  $("lab-generate").addEventListener("click",()=>render(make()));
+  $("lab-remix").addEventListener("click",()=>render(make()));
+  $("lab-copy").addEventListener("click",async()=>{
+    if(!current)return;const button=$("lab-copy");
+    try{await navigator.clipboard.writeText(brief(current));button.textContent="COPIED TO CLIPBOARD ✓";}
+    catch{button.textContent="COPY NOT AVAILABLE";}
+    setTimeout(()=>{button.textContent="COPY DESIGN BRIEF ↗";},1800);
+  });
+  drawVault();
+})();
