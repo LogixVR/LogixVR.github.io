@@ -176,3 +176,44 @@ if (finePointer && !reduceMotion) {
 }
 
 window.addEventListener("pagehide", () => cancelAnimationFrame(animationFrame));
+
+const progressBar = document.querySelector(".scroll-progress");
+let scrollFrame = 0;
+let lastScrollY = window.scrollY;
+let scrollVelocity = 0;
+let scrollBlur = 0;
+const updateScrollEffects = () => {
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+  progressBar.style.transform = "scaleX(" + progress + ")";
+  const currentY = window.scrollY;
+  const delta = Math.abs(currentY - lastScrollY);
+  scrollVelocity = scrollVelocity * .68 + delta * .32;
+  lastScrollY = currentY;
+  scrollBlur += ((Math.min(scrollVelocity * .035, 1.15)) - scrollBlur) * .38;
+  document.documentElement.style.setProperty("--motion-blur", scrollBlur.toFixed(2) + "px");
+  scrollVelocity *= .82;
+  scrollFrame = 0;
+};
+window.addEventListener("scroll", () => {
+  if (!scrollFrame && !reduceMotion) scrollFrame = requestAnimationFrame(updateScrollEffects);
+}, { passive:true });
+window.addEventListener("scrollend", () => {
+  document.documentElement.style.setProperty("--motion-blur","0px");
+}, { passive:true });
+window.addEventListener("resize", () => {
+  if (progressBar) updateScrollEffects();
+}, { passive:true });
+
+const processCards = document.querySelectorAll(".process-card");
+if (finePointer && !reduceMotion) {
+  processCards.forEach((card) => {
+    card.addEventListener("pointermove", (event) => {
+      const rect = card.getBoundingClientRect();
+      const px = (event.clientX - rect.left) / rect.width - .5;
+      const py = (event.clientY - rect.top) / rect.height - .5;
+      card.style.transform = "perspective(900px) translateY(-5px) rotateX(" + (-py * 5) + "deg) rotateY(" + (px * 6) + "deg)";
+    });
+    card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+  });
+}
