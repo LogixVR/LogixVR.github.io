@@ -1011,3 +1011,28 @@ body[data-accent] .accent-toggle { border-color:rgba(var(--accent-rgb),.55); }
 @keyframes lab-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.lab-section{padding:78px 0 84px}.lab-heading{align-items:flex-start;flex-direction:column}.lab-shell{grid-template-columns:1fr}.lab-controls{border-right:0;border-bottom:1px solid #292929}.lab-output{min-height:570px;padding:22px}.lab-archive{grid-template-columns:1fr}.lab-vault-list{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.lab-orbit-mark,.lab-result{animation:none}}
+
+
+/* LOGIX opening sequence */
+.opening-screen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:#030303;opacity:1;transform:scale(1);will-change:opacity,transform;transition:opacity .08s linear;pointer-events:auto}
+.opening-glow{position:absolute;width:min(76vw,780px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.11),rgba(255,255,255,.025) 38%,transparent 70%);filter:blur(12px);pointer-events:none}
+.opening-content{position:relative;display:flex;align-items:center;flex-direction:column;gap:22px;width:min(78vw,520px);text-align:center;transform:translateY(-2vh);transition:transform .15s ease-out}
+.opening-logo{display:block;width:min(62vw,390px);max-height:48vh;object-fit:contain;filter:drop-shadow(0 0 18px rgba(255,255,255,.18)) drop-shadow(0 18px 34px rgba(255,255,255,.08));animation:opening-breathe 4s ease-in-out infinite}
+.opening-caption{margin:0;color:#aaa;font-size:.65rem;font-weight:850;letter-spacing:.38em;text-shadow:0 1px 0 #444,0 3px 10px #000}
+.opening-scroll{display:flex;align-items:center;gap:10px;margin-top:34px;color:#777;font-size:.58rem;font-weight:800;letter-spacing:.2em}
+.opening-scroll i{display:block;width:28px;height:1px;background:#888;animation:opening-line 1.8s ease-in-out infinite}
+.opening-skip{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:11px 16px;border:1px solid #444;background:rgba(10,10,10,.55);color:#ddd;font-size:.61rem;font-weight:850;letter-spacing:.16em;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.opening-skip:hover{border-color:#eee;background:#eee;color:#050505}
+.opening-screen.is-gone{pointer-events:none}
+body.opening-active{overflow:hidden}
+body.opening-active .site-header{visibility:hidden}
+@keyframes opening-breathe{0%,100%{transform:scale(1);filter:drop-shadow(0 0 18px rgba(255,255,255,.18)) drop-shadow(0 18px 34px rgba(255,255,255,.08))}50%{transform:scale(1.025);filter:drop-shadow(0 0 30px rgba(255,255,255,.3)) drop-shadow(0 20px 42px rgba(255,255,255,.13))}}
+@keyframes opening-line{0%,100%{transform:scaleX(.55);opacity:.45}50%{transform:scaleX(1);opacity:1}}
+/* Sculpted, reflective display typography */
+h1,h2,h3,.wordmark,.footer-brand,.lab-result h3{background:linear-gradient(180deg,#fff 0%,#f1f1f1 27%,#a7a7a7 52%,#fff 72%,#858585 100%);background-size:100% 220%;background-position:50% 0;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 1px 0 rgba(255,255,255,.22),0 2px 0 rgba(150,150,150,.18),0 4px 0 rgba(0,0,0,.48),0 8px 18px rgba(0,0,0,.55);animation:type-shine 7s ease-in-out infinite}
+h1,h2{letter-spacing:-.065em}
+h1 .title-outline,.title-dot,.wordmark span,.footer-brand span{color:var(--accent);-webkit-text-fill-color:var(--accent);background:none;text-shadow:0 1px 0 rgba(255,255,255,.22),0 3px 0 rgba(0,0,0,.7),0 0 22px color-mix(in srgb,var(--accent) 35%,transparent)}
+.section-kicker,.eyebrow,.section-number,.process-index,.owner-label,.lab-control-heading,.lab-output-top,.footer-heading{ text-shadow:0 1px 0 rgba(255,255,255,.12),0 3px 10px rgba(0,0,0,.85)}
+@keyframes type-shine{0%,100%{background-position:50% 0}50%{background-position:50% 100%}}
+@media(max-width:640px){.opening-logo{width:min(76vw,340px)}.opening-caption{font-size:.56rem;letter-spacing:.25em}.opening-skip{bottom:24px}}
+@media(prefers-reduced-motion:reduce){.opening-logo,.opening-scroll i,h1,h2,h3,.wordmark,.footer-brand,.lab-result h3{animation:none}}
