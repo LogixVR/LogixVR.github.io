@@ -1052,3 +1052,34 @@ body.opening-active { overscroll-behavior: none; }
 @media (prefers-reduced-motion: reduce) {
   .site-footer.bottom-bounce { animation: none; }
 }
+
+
+/* LOGIX context menu */
+.logix-context-backdrop[hidden],.logix-context-menu[hidden]{display:none}
+.logix-context-backdrop{position:fixed;inset:0;z-index:998;background:transparent}
+.logix-context-menu{position:fixed;z-index:999;width:252px;padding:8px;border:1px solid #414141;background:rgba(8,8,8,.96);box-shadow:0 22px 70px rgba(0,0,0,.72),0 0 35px rgba(255,255,255,.06);backdrop-filter:blur(22px);animation:context-arrive .16s ease-out; transform-origin:top left}
+.context-menu-heading{display:flex;justify-content:space-between;align-items:center;padding:10px 10px 13px;color:#777;font-size:.57rem;font-weight:900;letter-spacing:.16em}
+.context-menu-heading kbd,.logix-context-menu button kbd{border:1px solid #333;padding:2px 5px;color:#666;font:inherit;font-size:.55rem}
+.logix-context-menu button{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;background:transparent;color:#ddd;text-align:left;font:inherit;font-size:.78rem;cursor:pointer;transition:background .15s,color .15s}
+.logix-context-menu button>span{width:22px;color:#777;font-size:.62rem;font-weight:850}
+.logix-context-menu button kbd{margin-left:auto}
+.logix-context-menu button:hover,.logix-context-menu button:focus-visible{outline:none;background:#eee;color:#050505}
+.logix-context-menu button:hover>span,.logix-context-menu button:focus-visible>span{color:#050505}
+.logix-context-menu button:hover kbd,.logix-context-menu button:focus-visible kbd{border-color:#777;color:#333}
+.logix-context-menu button.is-done{color:#8de2ad}
+.context-menu-divider{height:1px;margin:6px 2px;background:#292929}
+body.context-menu-open{user-select:none}
+@keyframes context-arrive{from{opacity:0;transform:translateY(-5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Strong, unmistakable bottom arrival bounce */
+.site-footer.bottom-bounce{animation:footer-arrival-bounce 1.05s cubic-bezier(.2,.85,.25,1)}
+@keyframes footer-arrival-bounce{
+  0%{transform:translateY(0)}
+  22%{transform:translateY(-30px)}
+  42%{transform:translateY(0)}
+  58%{transform:translateY(-13px)}
+  76%{transform:translateY(0)}
+  88%{transform:translateY(-4px)}
+  100%{transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){.site-footer.bottom-bounce,.logix-context-menu{animation:none}}
