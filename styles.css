@@ -360,3 +360,77 @@ h1 { max-width: 650px; margin: 25px 0 24px; font-size: clamp(3.8rem,7.1vw,6.9rem
 .value-card h3, .value-card p, .value-index, .value-symbol { position: relative; z-index: 1; transform: translateZ(18px); }
 @media (max-width: 760px) { .owner-card { grid-template-columns: 1fr; min-height: 0; padding: 28px 24px; } .owner-details { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .owner-card, .value-card { transform: none !important; } }
+
+
+.hero-content { perspective: 1100px; }
+.title-3d {
+  --game-tilt-x: 0deg;
+  --game-tilt-y: 0deg;
+  --game-depth: 0px;
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  transform: perspective(900px) rotateX(var(--game-tilt-x)) rotateY(var(--game-tilt-y)) translateZ(var(--game-depth));
+  transform-origin: 50% 60%;
+  transform-style: preserve-3d;
+  transition: transform .22s cubic-bezier(.2,.7,.2,1), color .3s ease, -webkit-text-stroke-color .3s ease;
+  will-change: transform;
+  text-shadow:
+    1px 1px 0 #777,
+    2px 2px 0 #666,
+    3px 3px 0 #555,
+    4px 4px 0 #444,
+    5px 5px 0 #383838,
+    6px 6px 0 #303030,
+    7px 7px 0 #282828,
+    8px 8px 0 #202020,
+    9px 9px 0 #181818,
+    10px 10px 18px rgba(0,0,0,.9);
+}
+.title-3d::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: attr(data-text);
+  color: #f5f5f5;
+  opacity: .11;
+  transform: translate3d(0,0,-24px);
+  filter: blur(1px);
+  -webkit-text-stroke: 0;
+  pointer-events: none;
+}
+.title-3d::after {
+  position: absolute;
+  right: 2%;
+  bottom: -18px;
+  left: 2%;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse,rgba(255,255,255,.18),transparent 70%);
+  content: "";
+  opacity: .65;
+  filter: blur(10px);
+  transform: translateZ(-30px);
+  pointer-events: none;
+}
+.title-3d:hover {
+  color: #fff;
+  -webkit-text-stroke-color: #fff;
+  text-shadow:
+    1px 1px 0 #aaa,
+    2px 2px 0 #999,
+    3px 3px 0 #888,
+    4px 4px 0 #777,
+    5px 5px 0 #666,
+    6px 6px 0 #555,
+    7px 7px 0 #444,
+    8px 8px 0 #333,
+    9px 9px 0 #222,
+    10px 10px 22px rgba(0,0,0,.95);
+}
+@media (max-width: 640px) {
+  .title-3d { text-shadow: 1px 1px 0 #777, 2px 2px 0 #555, 3px 3px 0 #333, 4px 4px 12px rgba(0,0,0,.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-3d { transform: none; transition: none; }
+}
