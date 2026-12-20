@@ -1035,3 +1035,20 @@ h1 .title-outline,.title-dot,.wordmark span,.footer-brand span{color:var(--accen
 @keyframes type-shine{0%,100%{background-position:50% 0}50%{background-position:50% 100%}}
 @media(max-width:640px){.opening-logo{width:min(76vw,340px)}.opening-caption{font-size:.56rem;letter-spacing:.25em}.opening-skip{bottom:24px}}
 @media(prefers-reduced-motion:reduce){.opening-logo,.opening-scroll i,h1,h2,h3,.wordmark,.footer-brand,.lab-result h3{animation:none}}
+
+
+/* Scroll-driven opening interaction and arrival bounce */
+body.opening-active { overscroll-behavior: none; }
+.opening-screen { touch-action: none; }
+.opening-screen.is-gone { pointer-events: none; }
+.site-footer.bottom-bounce { animation: footer-arrival-bounce .82s cubic-bezier(.2,.85,.25,1); transform-origin: 50% 100%; }
+@keyframes footer-arrival-bounce {
+  0% { transform: translateY(0) scale(1); }
+  28% { transform: translateY(-18px) scale(1.006); }
+  52% { transform: translateY(0) scale(1); }
+  70% { transform: translateY(-7px) scale(1.002); }
+  100% { transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-footer.bottom-bounce { animation: none; }
+}
