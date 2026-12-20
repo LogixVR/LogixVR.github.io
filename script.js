@@ -115,6 +115,28 @@ if (finePointer && !reduceMotion) {
   animationFrame = requestAnimationFrame(animateCursor);
 }
 
+const gamesTitle = document.querySelector(".title-3d");
+
+if (gamesTitle && finePointer && !reduceMotion) {
+  const updateGamesTitle = (event) => {
+    const bounds = gamesTitle.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    const rotateY = Math.max(-12, Math.min(12, x * 20));
+    const rotateX = Math.max(-9, Math.min(9, -y * 16));
+    gamesTitle.style.setProperty("--game-tilt-x", rotateX + "deg");
+    gamesTitle.style.setProperty("--game-tilt-y", rotateY + "deg");
+    gamesTitle.style.setProperty("--game-depth", "12px");
+  };
+
+  gamesTitle.addEventListener("pointermove", updateGamesTitle);
+  gamesTitle.addEventListener("pointerleave", () => {
+    gamesTitle.style.setProperty("--game-tilt-x", "0deg");
+    gamesTitle.style.setProperty("--game-tilt-y", "0deg");
+    gamesTitle.style.setProperty("--game-depth", "0px");
+  });
+}
+
 const tiltCards = document.querySelectorAll(".tilt-card, .owner-card, .value-card");
 
 if (finePointer && !reduceMotion) {
