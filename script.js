@@ -219,52 +219,37 @@ if (finePointer && !reduceMotion) {
 }
 
 
-const storyOverlay = document.querySelector(".creator-experience");
-const storyScroller = document.querySelector(".creator-scroll");
-const storyProgress = document.querySelector(".creator-progress span");
-const storyTrigger = document.querySelector(".scroll-story-trigger");
-const storyClose = document.querySelector(".creator-close");
-const storyFinish = document.querySelector(".creator-finish");
-const storyScenes = [...document.querySelectorAll(".creator-scene")];
-let storyFrame = 0;
-let storyOpen = false;
-const updateStoryProgress = () => {
-  const max = storyScroller.scrollHeight - storyScroller.clientHeight;
-  const value = max > 0 ? storyScroller.scrollTop / max : 0;
-  storyProgress.style.width = (value * 100) + "%";
-  const current = storyScroller.scrollTop;
-  storyScenes.forEach((scene) => {
-    const bounds = scene.getBoundingClientRect();
-    const center = window.innerHeight / 2;
-    const distance = (bounds.top + bounds.height / 2 - center) / window.innerHeight;
-    scene.style.setProperty("--scene-shift", Math.max(-1,Math.min(1,distance)));
-  });
+const accentPicker = document.querySelector(".accent-picker");
+const accentToggle = document.querySelector(".accent-toggle");
+const accentButtons = [...document.querySelectorAll("[data-accent]")];
+const setAccent = (name) => {
+  document.body.dataset.accent = name;
+  localStorage.setItem("logix-accent",name);
+  accentButtons.forEach((button) => button.setAttribute("aria-pressed",String(button.dataset.accent===name)));
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",getComputedStyle(document.body).getPropertyValue("--black").trim() || "#050505");
 };
-const closeStory = () => {
-  if (!storyOpen) return;
-  storyOpen = false;
-  storyOverlay.classList.remove("is-active");
-  storyOverlay.classList.add("is-closing");
-  storyOverlay.setAttribute("aria-hidden","true");
-  document.body.classList.remove("story-open");
-  window.setTimeout(() => storyOverlay.classList.remove("is-closing"), reduceMotion ? 0 : 480);
-  storyTrigger.focus();
-};
-storyTrigger.addEventListener("click", () => {
-  storyOpen = true;
-  storyOverlay.classList.remove("is-closing");
-  storyOverlay.classList.add("is-active");
-  storyOverlay.setAttribute("aria-hidden","false");
-  document.body.classList.add("story-open");
-  storyScroller.scrollTop = 0;
-  storyScroller.focus({preventScroll:true});
-  updateStoryProgress();
+const savedAccent = localStorage.getItem("logix-accent");
+setAccent(accentButtons.some((button)=>button.dataset.accent===savedAccent)?savedAccent:"white");
+accentToggle.addEventListener("click",()=>{
+  const open=accentPicker.classList.toggle("is-open");
+  accentToggle.setAttribute("aria-expanded",String(open));
 });
-storyClose.addEventListener("click",closeStory);
-storyFinish.addEventListener("click",closeStory);
-storyScroller.addEventListener("scroll",() => {
-  if (!storyFrame) storyFrame = requestAnimationFrame(() => { updateStoryProgress(); storyFrame = 0; });
-},{passive:true});
-document.addEventListener("keydown",(event) => {
-  if (event.key === "Escape" && storyOpen) closeStory();
+accentButtons.forEach((button)=>{
+  button.addEventListener("click",()=>{
+    setAccent(button.dataset.accent);
+    accentPicker.classList.remove("is-open");
+    accentToggle.setAttribute("aria-expanded","false");
+  });
+});
+document.addEventListener("click",(event)=>{
+  if(!accentPicker.contains(event.target)){
+    accentPicker.classList.remove("is-open");
+    accentToggle.setAttribute("aria-expanded","false");
+  }
+});
+document.addEventListener("keydown",(event)=>{
+  if(event.key==="Escape"){
+    accentPicker.classList.remove("is-open");
+    accentToggle.setAttribute("aria-expanded","false");
+  }
 });
