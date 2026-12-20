@@ -1,0 +1,108 @@
+import asyncio
+import json
+import os
+import signal
+from contextlib import suppress
+
+import discord
+from aiohttp import web
+
+CHANNEL_ID = 1582340567013007471
+HOST = "0.0.0.0"
+PORT = int(os.getenv("PORT", "8765"))
+TOKEN = os.getenv("DISCORD_BOT_TOKEN", "")
+clients = set()
+discord_client = None
+discord_task = None
+start_lock = asyncio.Lock()
+
+intents = discord.Intents.default()
+intents.message_content = True
+intents.guild_messages = True
+
+class LogixDiscordClient(discord.Client):
+    async def on_ready(self):
+        print(f"Discord connected as {self.user}", flush=True)
+        await broadcast({"type": "status", "ready": True})
+
+    async def on_disconnect(self):
+        await broadcast({"type": "status", "ready": False})
+
+    async def on_message(self, message):
+        if message.channel.id != CHANNEL_ID or message.author.bot:
+            return
+        content = message.clean_content.strip()
+        if not content:
+            return
+        await broadcast({
+            "type": "message",
+            "message": {
+                "id": str(message.id),
+                "author": message.author.display_name,
+                "content": content[:180]
+            }
+        })
+
+async def broadcast(payload):
+    dead = []
+    data = json.dumps(payload)
+    for ws in tuple(clients):
+        try:
+            await ws.send_str(data)
+        except Exception:
+            dead.append(ws)
+    for ws in dead:
+        clients.discard(ws)
+
+async def start_discord():
+    global discord_client, discord_task
+    async with start_lock:
+        if discord_task and not discord_task.done():
+            return
+        if not TOKEN:
+            print("DISCORD_BOT_TOKEN is not set.", flush=True)
+            return
+        discord_client = LogixDiscordClient(intents=intents)
+        discord_task = asyncio.create_task(discord_client.start(TOKEN))
+        await asyncio.sleep(0.2)
+
+async def health(request):
+    ready = bool(discord_client and discord_client.is_ready())
+    return web.json_response({"ok": True, "discord_ready": ready}, headers={"Access-Control-Allow-Origin": "*"})
+
+async def websocket(request):
+    ws = web.WebSocketResponse(heartbeat=25, max_msg_size=1024)
+    await ws.prepare(request)
+    clients.add(ws)
+    await start_discord()
+    await ws.send_json({"type": "status", "ready": bool(discord_client and discord_client.is_ready())})
+    try:
+        async for message in ws:
+            if message.type == web.WSMsgType.ERROR:
+                break
+    finally:
+        clients.discard(ws)
+    return ws
+
+async def options(request):
+    return web.Response(status=204, headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "*"})
+
+async def cleanup(app):
+    if discord_client:
+        await discord_client.close()
+    if discord_task:
+        discord_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await discord_task
+
+app = web.Application()
+app.router.add_get("/health", health)
+app.router.add_get("/ws", websocket)
+app.router.add_route("OPTIONS", "/health", options)
+app.on_cleanup.append(cleanup)
+
+if __name__ == "__main__":
+    if not TOKEN:
+        raise SystemExit("Set DISCORD_BOT_TOKEN before starting the backend.")
+    print(f"LOGIX Tetris backend listening on {HOST}:{PORT}", flush=True)
+    web.run_app(app, host=HOST, port=PORT)
