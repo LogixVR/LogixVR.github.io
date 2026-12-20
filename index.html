@@ -12,10 +12,24 @@
   <link rel="icon" type="image/png" href="Logix.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="tetris.css">
+  <link rel="stylesheet" href="welcome.css">
   <script src="script.js" defer></script>
   <script src="tetris.js" defer></script>
+  <script src="welcome.js" defer></script>
 </head>
 <body>
+  <div class="logix-welcome" id="logix-welcome" hidden aria-hidden="true">
+    <div class="welcome-backdrop"></div>
+    <div class="welcome-glass" role="dialog" aria-modal="true" aria-label="LOGIX update welcome">
+      <div class="welcome-glass-edge"></div>
+      <div class="welcome-eyebrow"><span></span> A NEW LOGIX UPDATE</div>
+      <div class="welcome-wordmark" aria-label="LOGIX">LOGIX<span>.</span></div>
+      <div class="welcome-reflection" aria-hidden="true">LOGIX.</div>
+      <p class="welcome-subtitle">Something new is here.</p>
+      <div class="welcome-progress"><span></span></div>
+      <button class="welcome-skip" id="welcome-skip" type="button">CONTINUE TO SITE</button>
+    </div>
+  </div>
   <div class="scroll-progress" aria-hidden="true"></div>
   <div class="cursor-follower" aria-hidden="true"><img src="https://static.thenounproject.com/png/4670256-200.png" alt=""></div>
   <div class="page-noise" aria-hidden="true"></div>
