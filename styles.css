@@ -953,3 +953,42 @@ body[data-accent] .accent-toggle { border-color:rgba(var(--accent-rgb),.55); }
   .accent-picker { margin-left:auto; }
   .accent-options { right:0; }
 }
+
+
+.tetris-section{position:relative;padding:110px 0 120px;border-bottom:1px solid var(--line);overflow:hidden}
+.tetris-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;margin-bottom:42px}
+.tetris-heading h2{margin:13px 0 0;font-size:clamp(2.8rem,5.4vw,4.7rem);font-weight:800;letter-spacing:-.075em;line-height:1.02}
+.tetris-status{display:flex;align-items:center;gap:10px;color:#aaa;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.tetris-status-dot{width:8px;height:8px;border-radius:50%;background:#777;box-shadow:0 0 12px currentColor}
+.tetris-status.is-online .tetris-status-dot{background:#35d07f;color:#35d07f}
+.tetris-status.is-offline .tetris-status-dot{background:#ff4d5e;color:#ff4d5e}
+.tetris-launch-card{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:34px;border:1px solid #303030;background:linear-gradient(135deg,#141414,#080808);box-shadow:0 25px 70px rgba(0,0,0,.22)}
+.tetris-launch-card[hidden],.tetris-game[hidden]{display:none}
+.tetris-overline{display:block;color:#888;font-size:.61rem;font-weight:800;letter-spacing:.16em}
+.tetris-launch-card h3{margin:9px 0 7px;font-size:1.7rem;letter-spacing:-.05em}
+.tetris-launch-card p{max-width:570px;margin:0;color:var(--muted);font-size:.88rem;line-height:1.8}
+.tetris-game{margin-top:26px;padding:22px;border:1px solid #303030;background:#090909}
+.tetris-game-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid #252525}
+.tetris-game-top strong{display:block;margin-top:5px;font-size:.78rem;letter-spacing:.12em}
+.tetris-close{border:0;background:transparent;color:#aaa;font-size:.68rem;font-weight:800;letter-spacing:.1em;cursor:pointer}
+.tetris-layout{display:grid;grid-template-columns:minmax(240px,300px) minmax(220px,1fr);justify-content:center;gap:28px;padding:22px 0 0}
+.tetris-board-wrap{position:relative;width:min(100%,300px);margin:auto;border:1px solid #333;background:#050505;box-shadow:0 18px 60px rgba(0,0,0,.4)}
+#tetris-board{display:block;width:100%;height:auto}
+.tetris-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:22px;text-align:center;background:rgba(0,0,0,.82);backdrop-filter:blur(5px)}
+.tetris-overlay[hidden]{display:none}
+.tetris-overlay strong{font-size:1.8rem;letter-spacing:.1em}
+.tetris-overlay span{max-width:220px;color:#aaa;font-size:.78rem}
+.tetris-overlay button{margin-top:8px;padding:12px 22px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-size:.7rem;font-weight:900;letter-spacing:.12em;cursor:pointer}
+.tetris-sidebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:12px}
+.tetris-stat,.tetris-next,.tetris-controls,.tetris-feed{padding:15px;border:1px solid #252525;background:#0d0d0d}
+.tetris-stat span{display:block;color:#777;font-size:.58rem;font-weight:800;letter-spacing:.13em}
+.tetris-stat strong{display:block;margin-top:4px;font-size:1.5rem}
+.tetris-next,.tetris-controls,.tetris-feed{grid-column:1/-1}
+.tetris-next strong{display:block;margin-top:10px;font-size:.88rem}
+.tetris-next p,.tetris-controls p{margin:5px 0 0;color:#999;font-size:.75rem;line-height:1.6;overflow-wrap:anywhere}
+.tetris-feed-list{display:grid;gap:8px}
+#tetris-feed-list{display:grid;gap:8px;margin-top:10px}
+.tetris-feed-item{padding:8px 10px;border-left:2px solid var(--accent);background:#141414}
+.tetris-feed-item strong{display:block;font-size:.68rem}
+.tetris-feed-item span{display:block;color:#999;font-size:.68rem;overflow-wrap:anywhere}
+@media(max-width:700px){.tetris-section{padding:76px 0 82px}.tetris-heading{align-items:flex-start;flex-direction:column}.tetris-launch-card{align-items:flex-start;flex-direction:column;padding:24px}.tetris-game{padding:13px}.tetris-layout{grid-template-columns:1fr;gap:16px}.tetris-sidebar{grid-template-columns:repeat(3,minmax(0,1fr))}.tetris-next,.tetris-controls,.tetris-feed{grid-column:1/-1}}
