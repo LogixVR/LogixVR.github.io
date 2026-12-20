@@ -26,6 +26,20 @@
         <a href="#owner">Owner</a>
         <a href="#contact">Community</a>
       </div>
+      <div class="accent-picker">
+        <button class="accent-toggle" type="button" aria-expanded="false" aria-controls="accent-options" aria-label="Choose accent color">
+          <span class="accent-current"></span><span>COLOR</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>
+        </button>
+        <div class="accent-options" id="accent-options" role="group" aria-label="Accent colors">
+          <button type="button" data-accent="green" aria-label="Green" title="Green"><i></i></button>
+          <button type="button" data-accent="red" aria-label="Red" title="Red"><i></i></button>
+          <button type="button" data-accent="blue" aria-label="Blue" title="Blue"><i></i></button>
+          <button type="button" data-accent="purple" aria-label="Purple" title="Purple"><i></i></button>
+          <button type="button" data-accent="black" aria-label="Black" title="Black"><i></i></button>
+          <button type="button" data-accent="pink" aria-label="Pink" title="Pink"><i></i></button>
+          <button type="button" data-accent="white" aria-label="White" title="White"><i></i></button>
+        </div>
+      </div>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
     </nav>
   </header>
@@ -155,42 +169,6 @@
   </main>
 
 
-  <div class="creator-experience" id="creator-experience" aria-hidden="true">
-    <button class="creator-close" type="button" aria-label="Close story">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-    </button>
-    <div class="creator-progress"><span></span></div>
-    <div class="creator-scroll" tabindex="-1">
-      <section class="creator-scene creator-scene-intro">
-        <span class="creator-overline">A LITTLE ABOUT THE PERSON BEHIND LOGIX</span>
-        <div class="creator-orb" aria-hidden="true"><span>LX</span></div>
-        <p class="creator-kicker">THE CREATOR</p>
-        <h2>Hey, I’m<br><span>LogixVR.</span></h2>
-        <p class="creator-lead">I’m a game creator who loves turning ideas into things people can actually play.</p>
-        <span class="creator-scroll-hint">SCROLL TO KEEP GOING <b>↓</b></span>
-      </section>
-      <section class="creator-scene">
-        <span class="creator-overline">01 / WHAT I DO</span>
-        <h2>Curious by nature.<br><span>Creative by choice.</span></h2>
-        <p>I build games, experiment with mechanics, explore virtual reality, and work through the details that make an experience feel memorable.</p>
-        <div class="creator-tags"><span>GAME DEVELOPMENT</span><span>VR</span><span>DESIGN</span><span>IDEAS</span></div>
-      </section>
-      <section class="creator-scene creator-scene-studio">
-        <span class="creator-overline">02 / WHY LOGIX EXISTS</span>
-        <div class="creator-monogram" aria-hidden="true">LOGIX<span>.</span></div>
-        <h2>One idea can<br>become something<br><span>much bigger.</span></h2>
-        <p>LOGIX is my place to create original games, try ambitious ideas, learn new things, and bring creative people together. It’s a studio built around making things I’m genuinely excited to share.</p>
-      </section>
-      <section class="creator-scene creator-scene-outro">
-        <span class="creator-overline">03 / WHAT COMES NEXT</span>
-        <h2>Still creating.<br><span>Just getting started.</span></h2>
-        <p>There’s always another idea to explore and another project taking shape. Thanks for stopping by and checking out what I’m building.</p>
-        <a class="creator-profile-link" href="https://guns.lol/logixvr" target="_blank" rel="noopener noreferrer">VIEW MY PROFILE <span>↗</span></a>
-        <button class="creator-finish" type="button">Back to LOGIX <span>↑</span></button>
-      </section>
-    </div>
-  </div>
-
   <footer class="site-footer">
     <div class="container footer-main">
       <div class="footer-about">
@@ -216,7 +194,6 @@
     </div>
     <div class="container footer-bottom">
       <span>© <span id="year"></span> LOGIX. All rights reserved.</span>
-      <button class="scroll-story-trigger" type="button"><span class="story-trigger-icon">↗</span> SCROLL ANIMATION</button>
       <span>INDEPENDENT BY DESIGN <b>·</b> BUILT AROUND IDEAS</span>
       <a href="#home">BACK TO TOP ↑</a>
     </div>
