@@ -410,37 +410,130 @@ if (openingScreen) {
 }
 
 
-const siteFooter = document.querySelector(".site-footer");
-let footerBounceReady = true;
-let footerBounceTimer = 0;
-let footerLastScrollY = window.scrollY;
 
-const triggerFooterBounce = () => {
-  if (!siteFooter || reduceMotion || !footerBounceReady) return;
-  footerBounceReady = false;
-  siteFooter.classList.remove("bottom-bounce");
-  void siteFooter.offsetHeight;
-  siteFooter.classList.add("bottom-bounce");
-  clearTimeout(footerBounceTimer);
-  footerBounceTimer = window.setTimeout(() => siteFooter.classList.remove("bottom-bounce"), 1250);
+const overscrollCrash = document.createElement("div");
+overscrollCrash.className = "overscroll-crash";
+overscrollCrash.id = "overscroll-crash";
+overscrollCrash.setAttribute("role", "alert");
+overscrollCrash.setAttribute("aria-live", "assertive");
+overscrollCrash.innerHTML = '<div class="overscroll-crash-content"><span class="overscroll-crash-mark">LX / ERROR 001</span><h1>Oops, scrolled too far.</h1><p>You pushed LOGIX past its limits.</p><span class="overscroll-crash-reload">RELOAD THE PAGE TO RESET</span></div>';
+document.body.append(overscrollCrash);
+
+let elasticDistance = 0;
+let elasticVelocity = 0;
+let elasticFrame = 0;
+let elasticReleaseTimer = 0;
+let elasticLastTime = 0;
+let elasticBroken = false;
+let elasticTouchY = null;
+const elasticLimit = 420;
+const elasticCrashAt = 385;
+const elasticStage = [document.querySelector("main"), document.querySelector(".site-footer")].filter(Boolean);
+
+const setElasticDistance = (distance) => {
+  elasticDistance = Math.max(0, Math.min(elasticLimit, distance));
+  document.documentElement.style.setProperty("--elastic-shift", (-elasticDistance).toFixed(2) + "px");
+  document.body.classList.toggle("elastic-pulling", elasticDistance > 0.5);
+  if (elasticDistance >= elasticCrashAt) breakThroughPage();
 };
 
-const checkFooterBounce = () => {
+const breakThroughPage = () => {
+  if (elasticBroken) return;
+  elasticBroken = true;
+  clearTimeout(elasticReleaseTimer);
+  cancelAnimationFrame(elasticFrame);
+  document.body.classList.remove("elastic-pulling", "elastic-releasing");
+  document.documentElement.style.setProperty("--elastic-shift", "0px");
+  document.documentElement.classList.add("overscroll-broken");
+  overscrollCrash.classList.add("is-visible");
+  document.body.style.overflow = "hidden";
+};
+
+const beginElasticPull = (amount) => {
+  if (elasticBroken || amount <= 0 || document.body.classList.contains("opening-active")) return;
+  clearTimeout(elasticReleaseTimer);
+  cancelAnimationFrame(elasticFrame);
+  document.body.classList.remove("elastic-releasing");
+  const resistance = 0.58;
+  elasticVelocity += amount * 0.045;
+  setElasticDistance(elasticDistance + amount * resistance);
+  elasticReleaseTimer = window.setTimeout(releaseElasticPull, 115);
+};
+
+const releaseElasticPull = () => {
+  if (elasticBroken || elasticDistance <= 0) return;
+  document.body.classList.remove("elastic-pulling");
+  document.body.classList.add("elastic-releasing");
+  elasticLastTime = 0;
+  const animateSpring = (time) => {
+    if (elasticBroken) return;
+    if (!elasticLastTime) elasticLastTime = time;
+    const delta = Math.min(2, (time - elasticLastTime) / 16.67);
+    elasticLastTime = time;
+    const acceleration = -elasticDistance * 0.105 - elasticVelocity * 0.19;
+    elasticVelocity += acceleration * delta;
+    elasticDistance += elasticVelocity * delta;
+    if (elasticDistance < 0) {
+      elasticDistance = 0;
+      elasticVelocity = 0;
+    }
+    document.documentElement.style.setProperty("--elastic-shift", (-elasticDistance).toFixed(2) + "px");
+    if (elasticDistance < 0.45 && Math.abs(elasticVelocity) < 0.45) {
+      elasticDistance = 0;
+      elasticVelocity = 0;
+      document.documentElement.style.setProperty("--elastic-shift", "0px");
+      document.body.classList.remove("elastic-releasing");
+      elasticFrame = 0;
+      return;
+    }
+    elasticFrame = requestAnimationFrame(animateSpring);
+  };
+  elasticFrame = requestAnimationFrame(animateSpring);
+};
+
+const isAtPageBottom = () => {
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  const atBottom = maxScroll > 0 && window.scrollY >= maxScroll - 8;
-  if (!atBottom && window.scrollY < maxScroll - 90) footerBounceReady = true;
-  footerLastScrollY = window.scrollY;
+  return maxScroll > 0 && window.scrollY >= maxScroll - 3;
 };
-window.addEventListener("scroll", checkFooterBounce, {passive:true});
+
 window.addEventListener("wheel", (event) => {
-  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  if (event.deltaY > 0 && maxScroll > 0 && window.scrollY >= maxScroll - 12) triggerFooterBounce();
-}, {passive:true});
+  if (elasticBroken || document.body.classList.contains("opening-active")) return;
+  if (event.deltaY > 0 && isAtPageBottom()) {
+    event.preventDefault();
+    const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+    beginElasticPull(event.deltaY * multiplier);
+  } else if (event.deltaY < 0 && elasticDistance > 0) {
+    event.preventDefault();
+    setElasticDistance(Math.max(0, elasticDistance + event.deltaY * 0.58));
+    elasticVelocity = Math.min(0, elasticVelocity + event.deltaY * 0.045);
+    if (elasticDistance <= 0) releaseElasticPull();
+  }
+}, { passive: false });
+
+window.addEventListener("touchstart", (event) => {
+  if (!elasticBroken && event.touches.length) elasticTouchY = event.touches[0].clientY;
+}, { passive: true });
+
+window.addEventListener("touchmove", (event) => {
+  if (elasticBroken || elasticTouchY === null || !event.touches.length || document.body.classList.contains("opening-active")) return;
+  const nextY = event.touches[0].clientY;
+  const fingerDelta = elasticTouchY - nextY;
+  elasticTouchY = nextY;
+  if (fingerDelta > 0 && (isAtPageBottom() || elasticDistance > 0)) {
+    event.preventDefault();
+    beginElasticPull(fingerDelta);
+  } else if (fingerDelta < 0 && elasticDistance > 0) {
+    event.preventDefault();
+    setElasticDistance(Math.max(0, elasticDistance + fingerDelta * 0.58));
+    elasticVelocity = Math.min(0, elasticVelocity + fingerDelta * 0.045);
+    if (elasticDistance <= 0) releaseElasticPull();
+  }
+}, { passive: false });
+
 window.addEventListener("touchend", () => {
-  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  if (maxScroll > 0 && window.scrollY >= maxScroll - 8) triggerFooterBounce();
-}, {passive:true});
-window.addEventListener("resize", checkFooterBounce, {passive:true});
+  elasticTouchY = null;
+  if (elasticDistance > 0) releaseElasticPull();
+}, { passive: true });
 
 const contextMenu = document.getElementById("logix-context-menu");
 const contextBackdrop = document.getElementById("logix-context-backdrop");
