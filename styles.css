@@ -611,3 +611,63 @@ h1 { max-width: 650px; margin: 25px 0 24px; font-size: clamp(3.8rem,7.1vw,6.9rem
 @media (prefers-reduced-motion: reduce) {
   .community-panel::before, .community-panel::after, .site-footer::before { animation: none; }
 }
+
+
+.menu-toggle svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
+.community-panel { grid-template-columns:minmax(0,1fr); }
+.community-panel h2 {
+  background:linear-gradient(105deg,#fff 10%,#999 48%,#fff 75%);
+  background-size:220% auto;
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+  animation:clean-text-shine 8s ease-in-out infinite;
+}
+.footer-discord-icon {
+  position:relative;
+  display:grid;
+  width:58px;
+  height:58px;
+  margin-top:18px;
+  place-items:center;
+  border:1px solid #5a5a5a;
+  border-radius:17px;
+  background:linear-gradient(145deg,#242424,#080808 72%);
+  box-shadow:8px 8px 18px rgba(0,0,0,.6),inset 1px 1px 1px rgba(255,255,255,.15),inset -2px -2px 5px rgba(0,0,0,.9);
+  transform:perspective(500px) rotateX(9deg) rotateY(-10deg);
+  transform-style:preserve-3d;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s ease,box-shadow .35s ease;
+}
+.footer-discord-icon::before {
+  position:absolute;
+  inset:-5px;
+  z-index:-1;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:20px;
+  content:"";
+  transform:translateZ(-12px);
+}
+.footer-discord-icon svg {
+  width:29px;
+  height:29px;
+  fill:#f5f5f5;
+  filter:drop-shadow(0 3px 4px rgba(255,255,255,.18));
+  transition:transform .35s ease;
+}
+.footer-discord-icon:hover {
+  transform:perspective(500px) rotateX(-7deg) rotateY(12deg) translateY(-6px) scale(1.07);
+  border-color:#fff;
+  box-shadow:14px 18px 28px rgba(0,0,0,.65),0 0 24px rgba(255,255,255,.08),inset 1px 1px 1px rgba(255,255,255,.2);
+}
+.footer-discord-icon:hover svg { transform:translateZ(18px) rotate(-7deg) scale(1.08); }
+.footer-discord-icon:focus-visible { outline:2px solid #fff; outline-offset:5px; }
+.hero h1,.section-heading h2,.owner-heading h2 { text-wrap:balance; }
+.section-heading h2,.owner-heading h2 { transition:letter-spacing .35s ease,transform .35s ease; }
+.section-heading:hover h2,.owner-heading:hover h2 { letter-spacing:-.082em; transform:translateX(3px); }
+.value-card h3,.owner-details h3 { transition:transform .3s ease,text-shadow .3s ease; }
+.value-card:hover h3,.owner-card:hover .owner-details h3 { transform:translateZ(24px) translateX(3px); text-shadow:0 7px 24px rgba(255,255,255,.12); }
+.footer-column a,.footer-brand,.wordmark { transition:color .25s ease,letter-spacing .3s ease,transform .3s ease; }
+.footer-brand:hover,.wordmark:hover { letter-spacing:.25em; }
+@keyframes clean-text-shine { 0%,100% { background-position:100% 50%; } 50% { background-position:0% 50%; } }
+@media (max-width:760px) { .footer-discord-icon { width:52px; height:52px; } }
+@media (prefers-reduced-motion:reduce) { .community-panel h2 { animation:none; } .footer-discord-icon,.footer-discord-icon svg { transition:none; } }
