@@ -57,6 +57,7 @@ let velocityX = 0;
 let velocityY = 0;
 let previousX = pointerX;
 let previousY = pointerY;
+let direction = 0;
 let lastMove = 0;
 let cursorVisible = false;
 let hoverScale = 1;
@@ -74,7 +75,7 @@ const moveCursor = (event) => {
 };
 
 const setCursorHover = (event) => {
-  hoverScale = event.target.closest("a, button, .tilt-card") ? 1.35 : 1;
+  hoverScale = event.target.closest("a, button, .owner-card, .tilt-card") ? 1.28 : 1;
 };
 
 if (finePointer && !reduceMotion) {
@@ -91,23 +92,23 @@ if (finePointer && !reduceMotion) {
   const animateCursor = () => {
     const dx = pointerX - cursorX;
     const dy = pointerY - cursorY;
-    cursorX += dx * 0.24;
-    cursorY += dy * 0.24;
-    velocityX = pointerX - previousX;
-    velocityY = pointerY - previousY;
+    cursorX += dx * 0.32;
+    cursorY += dy * 0.32;
+    velocityX = velocityX * 0.68 + (pointerX - previousX) * 0.32;
+    velocityY = velocityY * 0.68 + (pointerY - previousY) * 0.32;
     previousX = pointerX;
     previousY = pointerY;
 
-    const speed = Math.min(Math.hypot(velocityX, velocityY), 35);
-    const angle = Math.atan2(velocityY, velocityX) * 180 / Math.PI;
-    const stretch = 1 + speed * 0.018;
-    const squash = 1 - Math.min(speed * 0.006, 0.18);
-    const idle = performance.now() - lastMove > 90;
+    const speed = Math.min(Math.hypot(velocityX, velocityY), 32);
+    if (speed > 1.8) direction = Math.atan2(velocityY, velocityX) * 180 / Math.PI;
+    const stretch = 1 + speed * 0.014;
+    const squash = 1 - Math.min(speed * 0.0045, 0.14);
+    const idle = performance.now() - lastMove > 75;
     const finalStretch = idle ? 1 : stretch;
     const finalSquash = idle ? 1 : squash;
 
     cursor.style.transform = `translate3d(${cursorX - 17}px,${cursorY - 17}px,0)`;
-    cursorImage.style.transform = `rotate(${angle}deg) scale(${finalStretch * hoverScale},${finalSquash * hoverScale})`;
+    cursorImage.style.transform = `rotate(${direction}deg) scale(${finalStretch * hoverScale},${finalSquash * hoverScale})`;
     animationFrame = requestAnimationFrame(animateCursor);
   };
 
