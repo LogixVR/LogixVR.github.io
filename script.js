@@ -411,62 +411,26 @@ if (openingScreen) {
 
 
 
-const overscrollCrash = document.createElement("div");
-overscrollCrash.className = "overscroll-crash";
-overscrollCrash.id = "overscroll-crash";
-overscrollCrash.setAttribute("role", "alert");
-overscrollCrash.setAttribute("aria-live", "assertive");
-overscrollCrash.innerHTML = '<div class="overscroll-crash-content"><span class="overscroll-crash-mark">LX / ERROR 001</span><h1>Oops, scrolled too far.</h1><p>You pushed LOGIX past its limits.</p><span class="overscroll-crash-reload">RELOAD THE PAGE TO RESET</span></div>';
-document.body.append(overscrollCrash);
 
 let elasticDistance = 0;
 let elasticVelocity = 0;
 let elasticFrame = 0;
 let elasticReleaseTimer = 0;
 let elasticLastTime = 0;
-let elasticBroken = false;
 let elasticTouchY = null;
-const elasticLimit = 420;
-const elasticCrashAt = 385;
-const elasticStage = [document.querySelector("main"), document.querySelector(".site-footer")].filter(Boolean);
 
 const setElasticDistance = (distance) => {
-  elasticDistance = Math.max(0, Math.min(elasticLimit, distance));
+  elasticDistance = Math.max(0, Math.min(250, distance));
   document.documentElement.style.setProperty("--elastic-shift", (-elasticDistance).toFixed(2) + "px");
   document.body.classList.toggle("elastic-pulling", elasticDistance > 0.5);
-  if (elasticDistance >= elasticCrashAt) breakThroughPage();
-};
-
-const breakThroughPage = () => {
-  if (elasticBroken) return;
-  elasticBroken = true;
-  clearTimeout(elasticReleaseTimer);
-  cancelAnimationFrame(elasticFrame);
-  document.body.classList.remove("elastic-pulling", "elastic-releasing");
-  document.documentElement.style.setProperty("--elastic-shift", "0px");
-  document.documentElement.classList.add("overscroll-broken");
-  overscrollCrash.classList.add("is-visible");
-  document.body.style.overflow = "hidden";
-};
-
-const beginElasticPull = (amount) => {
-  if (elasticBroken || amount <= 0 || document.body.classList.contains("opening-active")) return;
-  clearTimeout(elasticReleaseTimer);
-  cancelAnimationFrame(elasticFrame);
-  document.body.classList.remove("elastic-releasing");
-  const resistance = 0.58;
-  elasticVelocity += amount * 0.045;
-  setElasticDistance(elasticDistance + amount * resistance);
-  elasticReleaseTimer = window.setTimeout(releaseElasticPull, 115);
 };
 
 const releaseElasticPull = () => {
-  if (elasticBroken || elasticDistance <= 0) return;
+  if (elasticDistance <= 0) return;
   document.body.classList.remove("elastic-pulling");
   document.body.classList.add("elastic-releasing");
   elasticLastTime = 0;
   const animateSpring = (time) => {
-    if (elasticBroken) return;
     if (!elasticLastTime) elasticLastTime = time;
     const delta = Math.min(2, (time - elasticLastTime) / 16.67);
     elasticLastTime = time;
@@ -488,6 +452,7 @@ const releaseElasticPull = () => {
     }
     elasticFrame = requestAnimationFrame(animateSpring);
   };
+  cancelAnimationFrame(elasticFrame);
   elasticFrame = requestAnimationFrame(animateSpring);
 };
 
@@ -496,9 +461,19 @@ const isAtPageBottom = () => {
   return maxScroll > 0 && window.scrollY >= maxScroll - 3;
 };
 
+const beginElasticPull = (amount) => {
+  if (amount <= 0 || document.body.classList.contains("opening-active")) return;
+  clearTimeout(elasticReleaseTimer);
+  cancelAnimationFrame(elasticFrame);
+  document.body.classList.remove("elastic-releasing");
+  elasticVelocity += amount * 0.045;
+  setElasticDistance(elasticDistance + amount * 0.58);
+  elasticReleaseTimer = window.setTimeout(releaseElasticPull, 115);
+};
+
 window.addEventListener("wheel", (event) => {
-  if (elasticBroken || document.body.classList.contains("opening-active")) return;
-  if (event.deltaY > 0 && isAtPageBottom()) {
+  if (document.body.classList.contains("opening-active")) return;
+  if (event.deltaY > 0 && (isAtPageBottom() || elasticDistance > 0)) {
     event.preventDefault();
     const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
     beginElasticPull(event.deltaY * multiplier);
@@ -511,11 +486,11 @@ window.addEventListener("wheel", (event) => {
 }, { passive: false });
 
 window.addEventListener("touchstart", (event) => {
-  if (!elasticBroken && event.touches.length) elasticTouchY = event.touches[0].clientY;
+  if (event.touches.length) elasticTouchY = event.touches[0].clientY;
 }, { passive: true });
 
 window.addEventListener("touchmove", (event) => {
-  if (elasticBroken || elasticTouchY === null || !event.touches.length || document.body.classList.contains("opening-active")) return;
+  if (elasticTouchY === null || !event.touches.length || document.body.classList.contains("opening-active")) return;
   const nextY = event.touches[0].clientY;
   const fingerDelta = elasticTouchY - nextY;
   elasticTouchY = nextY;
