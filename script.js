@@ -418,95 +418,123 @@ let elasticFrame = 0;
 let elasticReleaseTimer = 0;
 let elasticLastTime = 0;
 let elasticTouchY = null;
+let elasticTouchActive = false;
 
+const elasticMax = 210;
 const setElasticDistance = (distance) => {
-  elasticDistance = Math.max(0, Math.min(250, distance));
+  elasticDistance = Math.max(0, Math.min(elasticMax, distance));
   document.documentElement.style.setProperty("--elastic-shift", (-elasticDistance).toFixed(2) + "px");
   document.body.classList.toggle("elastic-pulling", elasticDistance > 0.5);
 };
 
 const releaseElasticPull = () => {
-  if (elasticDistance <= 0) return;
+  if (elasticDistance <= 0 || reduceMotion) {
+    setElasticDistance(0);
+    elasticVelocity = 0;
+    document.body.classList.remove("elastic-releasing");
+    return;
+  }
+  clearTimeout(elasticReleaseTimer);
   document.body.classList.remove("elastic-pulling");
   document.body.classList.add("elastic-releasing");
+  cancelAnimationFrame(elasticFrame);
   elasticLastTime = 0;
+
   const animateSpring = (time) => {
     if (!elasticLastTime) elasticLastTime = time;
-    const delta = Math.min(2, (time - elasticLastTime) / 16.67);
+    const dt = Math.min(0.032, (time - elasticLastTime) / 1000);
     elasticLastTime = time;
-    const acceleration = -elasticDistance * 0.105 - elasticVelocity * 0.19;
-    elasticVelocity += acceleration * delta;
-    elasticDistance += elasticVelocity * delta;
+
+    const stiffness = 190;
+    const damping = 25;
+    const acceleration = -stiffness * elasticDistance - damping * elasticVelocity;
+    elasticVelocity += acceleration * dt;
+    elasticDistance += elasticVelocity * dt;
+
     if (elasticDistance < 0) {
       elasticDistance = 0;
       elasticVelocity = 0;
     }
     document.documentElement.style.setProperty("--elastic-shift", (-elasticDistance).toFixed(2) + "px");
-    if (elasticDistance < 0.45 && Math.abs(elasticVelocity) < 0.45) {
-      elasticDistance = 0;
+
+    if (elasticDistance < 0.25 && Math.abs(elasticVelocity) < 3) {
+      setElasticDistance(0);
       elasticVelocity = 0;
-      document.documentElement.style.setProperty("--elastic-shift", "0px");
       document.body.classList.remove("elastic-releasing");
       elasticFrame = 0;
       return;
     }
     elasticFrame = requestAnimationFrame(animateSpring);
   };
-  cancelAnimationFrame(elasticFrame);
   elasticFrame = requestAnimationFrame(animateSpring);
 };
 
 const isAtPageBottom = () => {
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  return maxScroll > 0 && window.scrollY >= maxScroll - 3;
+  return maxScroll > 0 && window.scrollY >= maxScroll - 4;
 };
 
-const beginElasticPull = (amount) => {
-  if (amount <= 0 || document.body.classList.contains("opening-active")) return;
+const pullElastic = (rawAmount, isTouch = false) => {
+  if (rawAmount <= 0 || document.body.classList.contains("opening-active") || reduceMotion) return;
   clearTimeout(elasticReleaseTimer);
   cancelAnimationFrame(elasticFrame);
   document.body.classList.remove("elastic-releasing");
-  elasticVelocity += amount * 0.045;
-  setElasticDistance(elasticDistance + amount * 0.58);
-  elasticReleaseTimer = window.setTimeout(releaseElasticPull, 115);
+
+  const resistance = 0.34 + (1 - Math.min(elasticDistance / elasticMax, 1)) * 0.12;
+  const movement = Math.min(34, rawAmount * resistance);
+  elasticVelocity = Math.min(1250, elasticVelocity + movement * 15);
+  setElasticDistance(elasticDistance + movement);
+
+  if (!isTouch) elasticReleaseTimer = window.setTimeout(releaseElasticPull, 105);
 };
 
 window.addEventListener("wheel", (event) => {
   if (document.body.classList.contains("opening-active")) return;
-  if (event.deltaY > 0 && (isAtPageBottom() || elasticDistance > 0)) {
+  const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+  const delta = event.deltaY * multiplier;
+
+  if (delta > 0 && (isAtPageBottom() || elasticDistance > 0)) {
     event.preventDefault();
-    const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
-    beginElasticPull(event.deltaY * multiplier);
-  } else if (event.deltaY < 0 && elasticDistance > 0) {
+    pullElastic(delta);
+  } else if (delta < 0 && elasticDistance > 0) {
     event.preventDefault();
-    setElasticDistance(Math.max(0, elasticDistance + event.deltaY * 0.58));
-    elasticVelocity = Math.min(0, elasticVelocity + event.deltaY * 0.045);
-    if (elasticDistance <= 0) releaseElasticPull();
+    setElasticDistance(Math.max(0, elasticDistance + delta * 0.34));
+    elasticVelocity = Math.min(0, elasticVelocity + delta * 7);
+    if (elasticDistance <= 0.25) releaseElasticPull();
   }
 }, { passive: false });
 
 window.addEventListener("touchstart", (event) => {
-  if (event.touches.length) elasticTouchY = event.touches[0].clientY;
+  if (event.touches.length) {
+    elasticTouchY = event.touches[0].clientY;
+    elasticTouchActive = true;
+  }
 }, { passive: true });
 
 window.addEventListener("touchmove", (event) => {
-  if (elasticTouchY === null || !event.touches.length || document.body.classList.contains("opening-active")) return;
+  if (!elasticTouchActive || elasticTouchY === null || !event.touches.length || document.body.classList.contains("opening-active")) return;
   const nextY = event.touches[0].clientY;
   const fingerDelta = elasticTouchY - nextY;
   elasticTouchY = nextY;
+
   if (fingerDelta > 0 && (isAtPageBottom() || elasticDistance > 0)) {
     event.preventDefault();
-    beginElasticPull(fingerDelta);
+    pullElastic(fingerDelta, true);
   } else if (fingerDelta < 0 && elasticDistance > 0) {
     event.preventDefault();
-    setElasticDistance(Math.max(0, elasticDistance + fingerDelta * 0.58));
-    elasticVelocity = Math.min(0, elasticVelocity + fingerDelta * 0.045);
-    if (elasticDistance <= 0) releaseElasticPull();
+    setElasticDistance(Math.max(0, elasticDistance + fingerDelta * 0.34));
   }
 }, { passive: false });
 
 window.addEventListener("touchend", () => {
   elasticTouchY = null;
+  elasticTouchActive = false;
+  if (elasticDistance > 0) releaseElasticPull();
+}, { passive: true });
+
+window.addEventListener("touchcancel", () => {
+  elasticTouchY = null;
+  elasticTouchActive = false;
   if (elasticDistance > 0) releaseElasticPull();
 }, { passive: true });
 
@@ -609,3 +637,99 @@ mainNavLinks.forEach((link, index) => {
     mainNavLinks[next].focus();
   });
 });
+
+
+// LOGIX interaction layer: restrained depth, motion and navigation polish.
+(() => {
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const motionOK = !reduceMotion;
+  const root = document.documentElement;
+  const progressBar = document.querySelector(".scroll-progress");
+
+  const updateScrollProgress = () => {
+    const max = Math.max(1, root.scrollHeight - window.innerHeight);
+    root.style.setProperty("--scroll-progress", Math.min(1, window.scrollY / max).toFixed(4));
+    if (progressBar) progressBar.style.transform = "scaleX(" + Math.min(1, window.scrollY / max) + ")";
+  };
+  window.addEventListener("scroll", updateScrollProgress, { passive: true });
+  window.addEventListener("resize", updateScrollProgress, { passive: true });
+  updateScrollProgress();
+
+  if (finePointer && motionOK) {
+    let pointerFrame = 0;
+    let pointerX = window.innerWidth / 2;
+    let pointerY = window.innerHeight / 2;
+    window.addEventListener("pointermove", (event) => {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (pointerFrame) return;
+      pointerFrame = requestAnimationFrame(() => {
+        root.style.setProperty("--pointer-x", pointerX + "px");
+        root.style.setProperty("--pointer-y", pointerY + "px");
+        pointerFrame = 0;
+      });
+    }, { passive: true });
+
+    const depthCards = document.querySelectorAll(".tilt-card, .value-card, .process-card, .lab-shell, .owner-card");
+    depthCards.forEach((card) => {
+      card.classList.add("depth-ready");
+      let rect = null;
+      card.addEventListener("pointerenter", () => { rect = card.getBoundingClientRect(); });
+      card.addEventListener("pointermove", (event) => {
+        rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+        const rotateY = (x - 0.5) * 5.5;
+        const rotateX = (0.5 - y) * 5.5;
+        card.style.setProperty("--card-rx", rotateX.toFixed(2) + "deg");
+        card.style.setProperty("--card-ry", rotateY.toFixed(2) + "deg");
+        card.style.setProperty("--shine-x", (x * 100).toFixed(1) + "%");
+        card.style.setProperty("--shine-y", (y * 100).toFixed(1) + "%");
+      }, { passive: true });
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--card-rx", "0deg");
+        card.style.setProperty("--card-ry", "0deg");
+        card.style.setProperty("--shine-x", "50%");
+        card.style.setProperty("--shine-y", "50%");
+      });
+    });
+
+    document.querySelectorAll(".button, .lab-generate, .lab-result-actions button").forEach((button) => {
+      button.addEventListener("pointerdown", (event) => {
+        const rect = button.getBoundingClientRect();
+        button.style.setProperty("--ripple-x", (event.clientX - rect.left) + "px");
+        button.style.setProperty("--ripple-y", (event.clientY - rect.top) + "px");
+        button.classList.remove("is-pressing");
+        void button.offsetWidth;
+        button.classList.add("is-pressing");
+      });
+      button.addEventListener("animationend", () => button.classList.remove("is-pressing"));
+    });
+  }
+
+  const sectionLinks = [...document.querySelectorAll(".nav-links a")];
+  const sections = sectionLinks.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+  if ("IntersectionObserver" in window && sections.length) {
+    const activeObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        sectionLinks.forEach((link) => {
+          const active = link.getAttribute("href") === "#" + entry.target.id;
+          if (active) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        });
+      });
+    }, { rootMargin: "-28% 0px -58% 0px", threshold: 0 });
+    sections.forEach((section) => activeObserver.observe(section));
+  }
+
+  document.querySelectorAll("a[href^='#']").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const target = document.querySelector(link.getAttribute("href"));
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView({ behavior: motionOK ? "smooth" : "auto", block: "start" });
+      history.replaceState(null, "", link.getAttribute("href"));
+    });
+  });
+})();
