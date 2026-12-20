@@ -82,7 +82,7 @@
   const connect = () => {if(!socketUrl||socket&&socket.readyState===WebSocket.OPEN||socket&&socket.readyState===WebSocket.CONNECTING)return;socket=new WebSocket(socketUrl);socket.addEventListener("message",event=>{try{const data=JSON.parse(event.data);if(data.type==="message")addMessage(data.message);if(data.type==="status"&&!data.ready)markOffline();}catch(error){}});socket.addEventListener("close",()=>{markOffline();socket=null;});socket.addEventListener("error",()=>{markOffline();});};
   const markOffline = () => {launch.hidden=true;game.hidden=true;status.classList.remove("is-online");status.classList.add("is-offline");statusText.textContent="LOGIX server offline";if(socket&&socket.readyState<2)socket.close();};
   const checkHealth = async () => {
-    try{const response=await fetch(healthUrl,{cache:"no-store",signal:AbortSignal.timeout(3500)});if(!response.ok)throw new Error("offline");const data=await response.json();if(!data.discord_ready)throw new Error("discord offline");launch.hidden=false;status.classList.add("is-online");status.classList.remove("is-offline");statusText.textContent="Discord connected";connect();}
+    try{const response=await fetch(healthUrl,{cache:"no-store",headers:{"ngrok-skip-browser-warning":"true"},signal:AbortSignal.timeout(5000)});if(!response.ok)throw new Error("offline");const data=await response.json();if(!data.discord_ready)throw new Error("discord offline");launch.hidden=false;status.classList.add("is-online");status.classList.remove("is-offline");statusText.textContent="Discord connected";connect();}
     catch(error){markOffline();}
   };
   document.getElementById("tetris-open").addEventListener("click",()=>{game.hidden=false;game.scrollIntoView({behavior:"smooth",block:"center"});});
