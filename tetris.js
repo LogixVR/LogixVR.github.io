@@ -1,6 +1,6 @@
 
 (() => {
-  const backend = window.LOGIX_TETRIS_BACKEND || "";
+  const backend = "https://drinkable-stipend-congenial.ngrok-free.dev";
   const launch = document.getElementById("tetris-launch-card");
   const status = document.querySelector(".tetris-status");
   const statusText = document.getElementById("tetris-status-text");
@@ -8,8 +8,8 @@
   const canvas = document.getElementById("tetris-board");
   if (!launch || !canvas) return;
   const ctx = canvas.getContext("2d");
-  const healthUrl = backend ? backend.replace(/^ws/, "http").replace(/\/$/, "") + "/health" : "";
-  const socketUrl = backend ? backend.replace(/^http/, "ws").replace(/\/$/, "") + "/ws" : "";
+  const healthUrl = backend.replace(/^ws/, "http").replace(/\/$/, "") + "/health";
+  const socketUrl = backend.replace(/^http/, "ws").replace(/\/$/, "") + "/ws";
   let socket = null;
   let gameRunning = false;
   let gameOver = false;
@@ -79,10 +79,9 @@
   const tick = time => {if(gameRunning){if(time-lastDrop>Math.max(90,650-(level-1)*45)){if(current&&!collides(current,0,1))current.y++;else if(current)merge();lastDrop=time;}draw();}animation=requestAnimationFrame(tick);};
   const reset = () => {board=Array.from({length:20},()=>Array(10).fill(null));score=0;lines=0;level=1;queue=[];current=null;gameOver=false;gameRunning=true;updateStats();document.getElementById("tetris-overlay").hidden=true;spawn();draw();};
   const addMessage = item => {if(!item||!item.content)return;queue.push({id:item.id||String(Date.now()),author:fitText(item.author||"Discord user",32),content:fitText(item.content,100)});addFeed(item);showNext();if(gameRunning&&!current)spawn();};
-  const connect = () => {if(!socketUrl||socket&&socket.readyState===WebSocket.OPEN)return;socket=new WebSocket(socketUrl);socket.addEventListener("message",event=>{try{const data=JSON.parse(event.data);if(data.type==="message")addMessage(data.message);if(data.type==="status"&&!data.ready)markOffline();}catch(error){}});socket.addEventListener("close",()=>{markOffline();socket=null;});socket.addEventListener("error",()=>{markOffline();});};
+  const connect = () => {if(!socketUrl||socket&&socket.readyState===WebSocket.OPEN||socket&&socket.readyState===WebSocket.CONNECTING)return;socket=new WebSocket(socketUrl);socket.addEventListener("message",event=>{try{const data=JSON.parse(event.data);if(data.type==="message")addMessage(data.message);if(data.type==="status"&&!data.ready)markOffline();}catch(error){}});socket.addEventListener("close",()=>{markOffline();socket=null;});socket.addEventListener("error",()=>{markOffline();});};
   const markOffline = () => {launch.hidden=true;game.hidden=true;status.classList.remove("is-online");status.classList.add("is-offline");statusText.textContent="LOGIX server offline";if(socket&&socket.readyState<2)socket.close();};
   const checkHealth = async () => {
-    if(!healthUrl){markOffline();statusText.textContent="Backend not configured";return;}
     try{const response=await fetch(healthUrl,{cache:"no-store",signal:AbortSignal.timeout(3500)});if(!response.ok)throw new Error("offline");const data=await response.json();if(!data.discord_ready)throw new Error("discord offline");launch.hidden=false;status.classList.add("is-online");status.classList.remove("is-offline");statusText.textContent="Discord connected";connect();}
     catch(error){markOffline();}
   };
