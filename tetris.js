@@ -135,25 +135,23 @@
 
   const wrapText = (text,maxWidth,fontSize) => {
     ctx.font = "700 "+fontSize+"px Arial, sans-serif";
-    const words = text.split(/\s+/);
     const output = [];
     let line = "";
-    for (const word of words) {
-      const candidate = line ? line+" "+word : word;
-      if (line && ctx.measureText(candidate).width>maxWidth) {
+    for (const character of text) {
+      if (character === "\n") {
         output.push(line);
-        line = word;
+        line = "";
+        continue;
+      }
+      const candidate = line + character;
+      if (line && ctx.measureText(candidate).width > maxWidth) {
+        output.push(line);
+        line = character;
       } else {
         line = candidate;
       }
-      while (ctx.measureText(line).width>maxWidth && line.length>1) {
-        let split = line.length;
-        while (split>1&&ctx.measureText(line.slice(0,split)).width>maxWidth) split--;
-        output.push(line.slice(0,split));
-        line = line.slice(split);
-      }
     }
-    if (line) output.push(line);
+    if (line || !output.length) output.push(line);
     return output;
   };
 
