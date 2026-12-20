@@ -137,7 +137,7 @@ if (gamesTitle && finePointer && !reduceMotion) {
   });
 }
 
-const tiltCards = document.querySelectorAll(".tilt-card, .owner-card, .value-card");
+const tiltCards = document.querySelectorAll(".tilt-card, .owner-card, .value-card, .community-panel");
 
 if (finePointer && !reduceMotion) {
   tiltCards.forEach((card) => {
@@ -145,10 +145,10 @@ if (finePointer && !reduceMotion) {
       const bounds = card.getBoundingClientRect();
       const x = (event.clientX - bounds.left) / bounds.width;
       const y = (event.clientY - bounds.top) / bounds.height;
-      const strength = card.classList.contains("owner-card") ? 7 : 5;
+      const strength = card.classList.contains("owner-card") || card.classList.contains("community-panel") ? 7 : 5;
       const rotateY = (x - 0.5) * strength;
       const rotateX = (0.5 - y) * strength;
-      const lift = card.classList.contains("owner-card") ? -3 : -2;
+      const lift = card.classList.contains("owner-card") || card.classList.contains("community-panel") ? -3 : -2;
       card.style.transform = `perspective(1100px) translateY(${lift}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
     });
 
