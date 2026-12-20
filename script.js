@@ -329,38 +329,103 @@ const lab = (() => {
 
 const openingScreen = document.getElementById("opening-screen");
 const openingSkip = document.getElementById("opening-skip");
+
 if (openingScreen) {
   document.body.classList.add("opening-active");
   let openingDismissed = false;
+  let openingProgress = 0;
+  let touchStartY = null;
+  const openingDistance = () => Math.max(360, window.innerHeight * 1.15);
+
+  const renderOpening = () => {
+    if (openingDismissed) return;
+    const progress = Math.min(1, Math.max(0, openingProgress));
+    openingScreen.style.opacity = String(1 - progress);
+    openingScreen.style.transform = "scale(" + (1 + progress * .075) + ")";
+    openingScreen.style.setProperty("--opening-progress", String(progress));
+    if (progress >= 1) finishOpening();
+  };
+
   const finishOpening = () => {
     if (openingDismissed) return;
     openingDismissed = true;
     openingScreen.classList.add("is-gone");
     openingScreen.style.opacity = "0";
-    openingScreen.style.transform = "scale(1.035)";
+    openingScreen.style.transform = "scale(1.075)";
     document.body.classList.remove("opening-active");
-    setTimeout(() => openingScreen.remove(), 500);
+    setTimeout(() => openingScreen.remove(), 650);
   };
-  const updateOpening = () => {
-    if (openingDismissed) return;
-    const progress = Math.min(1, Math.max(0, window.scrollY / Math.max(220, window.innerHeight * .72)));
-    openingScreen.style.opacity = String(1 - progress);
-    openingScreen.style.transform = "scale(" + (1 + progress * .045) + ")";
-    if (progress >= 1) finishOpening();
-  };
-  openingSkip?.addEventListener("click", () => {
-    finishOpening();
-    window.scrollTo({top: 0, behavior: "smooth"});
-  });
-  window.addEventListener("scroll", updateOpening, {passive:true});
-  window.addEventListener("wheel", (event) => {
-    if (!openingDismissed && event.deltaY > 0) {
-      requestAnimationFrame(updateOpening);
+
+  const moveOpening = (amount) => {
+    if (openingDismissed || reduceMotion) {
+      if (reduceMotion) finishOpening();
+      return;
     }
-  }, {passive:true});
-  window.addEventListener("touchmove", () => requestAnimationFrame(updateOpening), {passive:true});
+    openingProgress = Math.min(1, Math.max(0, openingProgress + amount / openingDistance()));
+    renderOpening();
+  };
+
+  openingSkip?.addEventListener("click", finishOpening);
+
+  window.addEventListener("wheel", (event) => {
+    if (!openingDismissed) {
+      event.preventDefault();
+      moveOpening(event.deltaY);
+    }
+  }, { passive: false });
+
+  window.addEventListener("touchstart", (event) => {
+    if (!openingDismissed && event.touches.length) touchStartY = event.touches[0].clientY;
+  }, { passive: true });
+
+  window.addEventListener("touchmove", (event) => {
+    if (!openingDismissed && touchStartY !== null && event.touches.length) {
+      const nextY = event.touches[0].clientY;
+      moveOpening(touchStartY - nextY);
+      touchStartY = nextY;
+      event.preventDefault();
+    }
+  }, { passive: false });
+
+  window.addEventListener("touchend", () => { touchStartY = null; }, { passive: true });
+
+  window.addEventListener("keydown", (event) => {
+    if (openingDismissed) return;
+    if (["ArrowDown", "PageDown", " "].includes(event.key)) {
+      event.preventDefault();
+      moveOpening(window.innerHeight * .22);
+    } else if (event.key === "ArrowUp" || event.key === "PageUp") {
+      event.preventDefault();
+      moveOpening(-window.innerHeight * .18);
+    } else if (event.key === "Enter") {
+      finishOpening();
+    }
+  });
+
   if (reduceMotion) {
     openingScreen.style.transition = "none";
-    openingScreen.querySelector(".opening-logo")?.style.setProperty("animation","none");
+    openingScreen.querySelector(".opening-logo")?.style.setProperty("animation", "none");
+    finishOpening();
   }
 }
+
+let footerBounceReady = true;
+let footerBounceTimer = 0;
+const siteFooter = document.querySelector(".site-footer");
+const checkFooterBounce = () => {
+  if (!siteFooter || reduceMotion) return;
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const atBottom = scrollable > 0 && window.scrollY >= scrollable - 10;
+  if (atBottom && footerBounceReady) {
+    footerBounceReady = false;
+    siteFooter.classList.remove("bottom-bounce");
+    void siteFooter.offsetWidth;
+    siteFooter.classList.add("bottom-bounce");
+    clearTimeout(footerBounceTimer);
+    footerBounceTimer = setTimeout(() => siteFooter.classList.remove("bottom-bounce"), 1000);
+  } else if (!atBottom && window.scrollY < scrollable - 100) {
+    footerBounceReady = true;
+  }
+};
+window.addEventListener("scroll", checkFooterBounce, { passive: true });
+window.addEventListener("resize", checkFooterBounce, { passive: true });
