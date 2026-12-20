@@ -1,13 +1,13 @@
 import asyncio
 import json
 import os
-import signal
 from contextlib import suppress
 
 import discord
 from aiohttp import web
 
 CHANNEL_ID = 1582340567013007471
+HISTORY_LIMIT = 50
 HOST = "0.0.0.0"
 PORT = int(os.getenv("PORT", "8765"))
 TOKEN = os.getenv("DISCORD_BOT_TOKEN", "")
@@ -31,7 +31,7 @@ class LogixDiscordClient(discord.Client):
     async def on_message(self, message):
         if message.channel.id != CHANNEL_ID or message.author.bot:
             return
-        content = message.clean_content.strip()
+        content = message.content
         if not content:
             return
         await broadcast({
@@ -39,13 +39,13 @@ class LogixDiscordClient(discord.Client):
             "message": {
                 "id": str(message.id),
                 "author": message.author.display_name,
-                "content": content[:180]
+                "content": content
             }
         })
 
 async def broadcast(payload):
     dead = []
-    data = json.dumps(payload)
+    data = json.dumps(payload, ensure_ascii=False)
     for ws in tuple(clients):
         try:
             await ws.send_str(data)
@@ -65,6 +65,11 @@ async def start_discord():
         discord_client = LogixDiscordClient(intents=intents)
         discord_task = asyncio.create_task(discord_client.start(TOKEN))
         await asyncio.sleep(0.2)
+        if discord_task.done():
+            try:
+                discord_task.result()
+            except Exception as error:
+                print(f"Discord connection failed: {error}", flush=True)
 
 async def health(request):
     await start_discord()
@@ -72,11 +77,29 @@ async def health(request):
     return web.json_response({"ok": True, "discord_ready": ready}, headers={"Access-Control-Allow-Origin": "*"})
 
 async def websocket(request):
-    ws = web.WebSocketResponse(heartbeat=25, max_msg_size=1024)
+    ws = web.WebSocketResponse(heartbeat=25, max_msg_size=1024 * 1024)
     await ws.prepare(request)
     clients.add(ws)
     await start_discord()
-    await ws.send_json({"type": "status", "ready": bool(discord_client and discord_client.is_ready())})
+    try:
+        await asyncio.wait_for(discord_client.wait_until_ready(), timeout=20)
+        channel = discord_client.get_channel(CHANNEL_ID)
+        if channel is None:
+            channel = await discord_client.fetch_channel(CHANNEL_ID)
+        history = []
+        async for message in channel.history(limit=HISTORY_LIMIT, oldest_first=True):
+            if message.author.bot or not message.content:
+                continue
+            history.append({
+                "id": str(message.id),
+                "author": message.author.display_name,
+                "content": message.content
+            })
+        await ws.send_json({"type": "history", "messages": history})
+        await ws.send_json({"type": "status", "ready": True})
+    except Exception as error:
+        print(f"Unable to load Discord history: {error}", flush=True)
+        await ws.send_json({"type": "status", "ready": bool(discord_client and discord_client.is_ready())})
     try:
         async for message in ws:
             if message.type == web.WSMsgType.ERROR:
@@ -86,7 +109,11 @@ async def websocket(request):
     return ws
 
 async def options(request):
-    return web.Response(status=204, headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "*"})
+    return web.Response(status=204, headers={
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "GET, OPTIONS",
+        "Access-Control-Allow-Headers": "*"
+    })
 
 async def cleanup(app):
     if discord_client:
