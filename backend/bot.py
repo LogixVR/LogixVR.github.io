@@ -67,6 +67,7 @@ async def start_discord():
         await asyncio.sleep(0.2)
 
 async def health(request):
+    await start_discord()
     ready = bool(discord_client and discord_client.is_ready())
     return web.json_response({"ok": True, "discord_ready": ready}, headers={"Access-Control-Allow-Origin": "*"})
 
