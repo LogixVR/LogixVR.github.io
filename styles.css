@@ -671,3 +671,9 @@ h1 { max-width: 650px; margin: 25px 0 24px; font-size: clamp(3.8rem,7.1vw,6.9rem
 @keyframes clean-text-shine { 0%,100% { background-position:100% 50%; } 50% { background-position:0% 50%; } }
 @media (max-width:760px) { .footer-discord-icon { width:52px; height:52px; } }
 @media (prefers-reduced-motion:reduce) { .community-panel h2 { animation:none; } .footer-discord-icon,.footer-discord-icon svg { transition:none; } }
+
+.strip-spark { display:inline-flex; width:13px; height:13px; vertical-align:middle; }
+.strip-spark svg,.value-symbol svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.value-symbol { width:25px; height:25px; }
+.value-card:hover .value-symbol svg { transform:rotate(12deg) scale(1.12); }
+.value-symbol svg { transition:transform .35s ease; }
