@@ -324,3 +324,43 @@ const lab = (() => {
   });
   drawVault();
 })();
+
+
+
+const openingScreen = document.getElementById("opening-screen");
+const openingSkip = document.getElementById("opening-skip");
+if (openingScreen) {
+  document.body.classList.add("opening-active");
+  let openingDismissed = false;
+  const finishOpening = () => {
+    if (openingDismissed) return;
+    openingDismissed = true;
+    openingScreen.classList.add("is-gone");
+    openingScreen.style.opacity = "0";
+    openingScreen.style.transform = "scale(1.035)";
+    document.body.classList.remove("opening-active");
+    setTimeout(() => openingScreen.remove(), 500);
+  };
+  const updateOpening = () => {
+    if (openingDismissed) return;
+    const progress = Math.min(1, Math.max(0, window.scrollY / Math.max(220, window.innerHeight * .72)));
+    openingScreen.style.opacity = String(1 - progress);
+    openingScreen.style.transform = "scale(" + (1 + progress * .045) + ")";
+    if (progress >= 1) finishOpening();
+  };
+  openingSkip?.addEventListener("click", () => {
+    finishOpening();
+    window.scrollTo({top: 0, behavior: "smooth"});
+  });
+  window.addEventListener("scroll", updateOpening, {passive:true});
+  window.addEventListener("wheel", (event) => {
+    if (!openingDismissed && event.deltaY > 0) {
+      requestAnimationFrame(updateOpening);
+    }
+  }, {passive:true});
+  window.addEventListener("touchmove", () => requestAnimationFrame(updateOpening), {passive:true});
+  if (reduceMotion) {
+    openingScreen.style.transition = "none";
+    openingScreen.querySelector(".opening-logo")?.style.setProperty("animation","none");
+  }
+}
