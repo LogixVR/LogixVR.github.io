@@ -11,10 +11,16 @@
   const flakes = [];
   const surfaces = [];
   const balls = [];
+  const gifts = [];
   const sparks = [];
+  const isDecember = new Date().getMonth() === 11;
+  const isChristmasDay = isDecember && new Date().getDate() === 25;
+  let heldGift = null;
+  let giftSpawnBank = 0;
   const pointer = { x: -1000, y: -1000, px: -1000, py: -1000, down: false, speed: 0 };
   const MAX_FLAKES = 820;
   const MAX_BALLS = 24;
+  const MAX_GIFTS = 7;
   let width = innerWidth, height = innerHeight;
   let dpr = Math.min(devicePixelRatio || 1, 2);
   let enabled = !reducedMotion;
@@ -54,6 +60,23 @@
     surfaces.length=0; surfaces.push(...next);
     cubeRect = cubeWrap ? cubeWrap.getBoundingClientRect() : null;
   }
+  const makeGift = (x=rand(48,Math.max(49,width-48)),y=rand(70,Math.max(71,height*.55))) => ({x,y,size:rand(19,27),vx:rand(-24,24),vy:rand(-12,12),rot:rand(-.16,.16),spin:rand(-.8,.8),held:false,age:0});
+  const drawGift = g => {
+    const z=g.size;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.rot);ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=14;
+    ctx.fillStyle="#b7192d";ctx.fillRect(-z*.55,-z*.42,z*1.1,z*.84);ctx.shadowBlur=0;
+    ctx.fillStyle="#f4f0e8";ctx.fillRect(-z*.11,-z*.42,z*.22,z*.84);ctx.fillRect(-z*.55,-z*.1,z*1.1,z*.2);
+    ctx.strokeStyle="#f4f0e8";ctx.lineWidth=z*.12;ctx.beginPath();ctx.ellipse(-z*.14,-z*.48,z*.19,z*.12,-.5,0,Math.PI*2);ctx.ellipse(z*.14,-z*.48,z*.19,z*.12,.5,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=1;ctx.strokeRect(-z*.55,-z*.42,z*1.1,z*.84);ctx.restore();
+  };
+  const explodeGift = g => {
+    puff(g.x,g.y,34,2.2);
+    for(let i=0;i<28;i++){const a=rand(0,Math.PI*2),v=rand(100,520);sparks.push({x:g.x,y:g.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,life:rand(.7,1.35),max:1.35,r:rand(2,5)});}
+    for(const el of document.querySelectorAll("main section, main article, .hero-cube-wrap, .hero-image-frame, .site-header .nav, .site-footer")){
+      const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=cx-g.x,dy=cy-g.y,d=Math.hypot(dx,dy);
+      if(d>300)continue;const power=(1-d/300),kick=24+power*76,tx=dx/(d||1)*kick,ty=dy/(d||1)*kick-18;
+      el.animate([{translate:"0 0",offset:0},{translate:tx+"px "+ty+"px",offset:.16},{translate:(tx*.72)+"px "+(ty*.72)+"px",offset:.34},{translate:"0 0",offset:1}],{duration:850+power*250,easing:"cubic-bezier(.2,.75,.25,1)"});
+    }
+  };
   const makeFlake = (x=rand(-10,width+10),y=rand(-height*.25,-8),burst=false) => ({
     x,y,r:burst?rand(1,3.5):rand(.65,2.7),vx:burst?rand(-150,150):rand(-12,12),vy:burst?rand(-140,65):rand(35,105),
     phase:rand(0,6.28),sway:rand(.5,2.4),rot:rand(0,6.28),spin:rand(-2,2),alpha:rand(.36,.88),crystal:Math.random()<.1
@@ -168,6 +191,8 @@
       const hit=collideFlake(f);if(hit){addMass(hit.s,hit.i,.09+f.r*.12);flakes.splice(i,1);}
       else if(f.y>height+20||f.x<-50||f.x>width+50)flakes.splice(i,1);
     }
+    if(isChristmasDay){giftSpawnBank+=dt;while(giftSpawnBank>7&&gifts.length<MAX_GIFTS){gifts.push(makeGift());giftSpawnBank-=7;}}
+    for(let i=gifts.length-1;i>=0;i--){const g=gifts[i];if(g===heldGift)continue;g.age+=dt;g.vy+=310*dt;g.vx*=Math.pow(.995,dt*60);g.x+=g.vx*dt;g.y+=g.vy*dt;g.rot+=g.spin*dt;if(g.y+g.size*.55>height-2){g.y=height-g.size*.55;g.vy*=-.42;g.vx*=.86;}if(g.x<g.size||g.x>width-g.size){gifts.splice(i,1);explodeGift(g);}}
     for(let i=balls.length-1;i>=0;i--){
       const b=balls[i];b.vy+=680*dt;b.vx*=Math.pow(.992,dt*60);b.vy*=Math.pow(.999,dt*60);
       b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=b.spin*dt;
@@ -193,6 +218,7 @@
     for(const s of surfaces)drawSnowOnSurface(s);
     for(const f of flakes)drawFlake(f);
     for(const b of balls)drawBall(b);
+    for(const g of gifts)drawGift(g);
     for(const p of sparks){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fill();}ctx.globalAlpha=1;
     if(brush){drawBall({x:brush.x,y:brush.y,r:brush.r,mass:brush.mass,rot:brush.spin});}
   };
@@ -212,18 +238,22 @@
   const setEnabled = value => {
     enabled=value;toggle.setAttribute("aria-pressed",String(enabled));toggle.setAttribute("aria-label",enabled?"Pause snowfall":"Start snowfall");
     const label=toggle.querySelector(".snow-toggle-label");if(label)label.textContent=enabled?"SNOW ON":"SNOW OFF";
-    if(!enabled){flakes.length=0;balls.length=0;sparks.length=0;surfaces.forEach(s=>s.mass.fill(0));brush=null;document.body.classList.remove("snow-dragging");}
+    if(!enabled){flakes.length=0;balls.length=0;gifts.length=0;sparks.length=0;surfaces.forEach(s=>s.mass.fill(0));brush=null;heldGift=null;document.body.classList.remove("snow-dragging");}
   };
+  if(!isDecember){enabled=false;toggle.hidden=true;canvas.hidden=true;}
+  if(!isChristmasDay){gifts.length=0;}
   toggle.addEventListener("click",()=>setEnabled(!enabled));
   addEventListener("resize",resize,{passive:true});
   addEventListener("scroll",scanSurfaces,{passive:true});
   addEventListener("pointermove",e=>{
     pointer.px=pointer.x;pointer.py=pointer.y;pointer.x=e.clientX;pointer.y=e.clientY;
+    if(heldGift){heldGift.x=e.clientX;heldGift.y=e.clientY;heldGift.rot=clamp((e.clientX-pointer.px)*.012,-.7,.7);}
     pointer.speed=Math.hypot(pointer.x-pointer.px,pointer.y-pointer.py);
     updateCubeFollow();
   },{passive:true});
   addEventListener("pointerdown",e=>{
     if(!enabled||e.button!==0||e.target.closest(".snow-toggle,.snow-hint,input,textarea,select,button,a"))return;
+    if(isChristmasDay){const gift=gifts.find(g=>Math.hypot(e.clientX-g.x,e.clientY-g.y)<g.size*1.45);if(gift){e.preventDefault();e.stopPropagation();heldGift=gift;gift.held=true;gift.vx=0;gift.vy=0;document.body.classList.add("snow-dragging");return;}}
     const nearby=findSurfaceAt(e.clientX,e.clientY,28);
     if(!nearby||nearby.s.mass[nearby.i]<.6)return;
     e.preventDefault();e.stopPropagation();
@@ -234,6 +264,7 @@
     document.body.classList.add("snow-dragging");
   },true);
   addEventListener("pointerup",e=>{
+    if(heldGift){e.preventDefault();e.stopPropagation();const g=heldGift;heldGift=null;g.held=false;document.body.classList.remove("snow-dragging");const dx=e.clientX-g.x,dy=e.clientY-g.y;g.vx=clamp(dx*5,-1250,1250);g.vy=clamp(dy*5-90,-1100,850);g.spin=clamp(dx*.035,-16,16);return;}
     if(!brush)return;
     e.preventDefault();e.stopPropagation();
     const b=brush;brush=null;document.body.classList.remove("snow-dragging");
@@ -245,8 +276,8 @@
       showHint("Nice snowball. Roll it through fresh snow to grow it, then stack it on a ledge or throw it.",4200);
     }
   },true);
-  addEventListener("pointercancel",()=>{if(brush){brush=null;document.body.classList.remove("snow-dragging");}},true);
+  addEventListener("pointercancel",()=>{if(brush){brush=null;document.body.classList.remove("snow-dragging");}if(heldGift){heldGift=null;document.body.classList.remove("snow-dragging");}},true);
   resize();
   if(reducedMotion){enabled=false;toggle.setAttribute("aria-pressed","false");toggle.disabled=true;const label=toggle.querySelector(".snow-toggle-label");if(label)label.textContent="SNOW OFF";}
-  else{setTimeout(()=>showHint("Drag across a snowy ledge to roll a snowball. Sweep back and forth to pack it tighter, then release to roll, throw, or stack it."),1800);requestAnimationFrame(frame);}
+  else if(isDecember){setTimeout(()=>showHint(isChristmasDay?"Christmas gifts are here! Drag a present and throw it hard into either screen edge to burst it. Nearby page elements will bounce back into place.":"Drag across a snowy ledge to roll a snowball. Sweep back and forth to pack it tighter, then release to roll, throw, or stack it."),1800);requestAnimationFrame(frame);}
 })();
