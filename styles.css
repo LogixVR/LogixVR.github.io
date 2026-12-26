@@ -1421,3 +1421,50 @@ body.snow-dragging { cursor:grabbing !important; }
 /* Christmas present bombs */
 #snow-canvas[hidden],.snow-toggle[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.snow-toggle{display:none!important}}
+
+
+/* LOGIX studio refresh — OLED black, restrained marble and legible type */
+:root{--black:#000;--panel:#080808;--white:#f4f4f2;--muted:#a5a5a5;--dim:#707070;--line:#242424;--font:"Manrope",sans-serif;--display-font:"Space Grotesk",sans-serif}
+html,body{background:#000;color:#f4f4f2;font-family:var(--font)}
+body{background-image:none}
+.page-noise{display:none!important}
+.site-header{background:rgba(0,0,0,.9);border-color:#222}
+.wordmark,.footer-brand{font-family:var(--display-font);letter-spacing:.18em}
+h1,h2,h3,.wordmark,.footer-brand,.lab-result h3{font-family:var(--display-font);background:none!important;color:#f5f5f3!important;text-shadow:none!important;animation:none!important;-webkit-text-fill-color:currentColor}
+h1{font-size:clamp(3.5rem,7.4vw,7rem);font-weight:600;letter-spacing:-.075em;line-height:.98}
+h2{font-weight:600;letter-spacing:-.055em}
+h3{font-weight:600;letter-spacing:-.035em}
+.title-outline,.text-outline-fill{color:#f5f5f3!important;-webkit-text-stroke:0!important;background:none!important;animation:none!important;text-shadow:none!important}
+.title-3d,.title-3d::before,.title-3d::after{content:none!important;transform:none!important;text-shadow:none!important}
+.hero{background:#000;padding-block:clamp(78px,10vw,140px);border-color:#202020}
+.hero::before,.hero::after,.hero-orbit{display:none!important;animation:none!important}
+.hero-image-frame{position:relative;isolation:isolate;overflow:hidden;background:#050505;border:1px solid #303030;box-shadow:0 34px 100px rgba(0,0,0,.72),inset 0 1px rgba(255,255,255,.1);transform-style:preserve-3d}
+.hero-image-frame::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.22;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 900 700' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .08' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .7 0 0 0 0 .7 0 0 0 0 .7 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");mix-blend-mode:screen}
+.hero-image-frame>*{position:relative;z-index:1}
+.hero-image{filter:grayscale(1) contrast(1.2);transform:translateZ(24px)}
+.hero-cube-wrap{display:none!important}
+.hero-visual{perspective:1200px}
+.tilt-card.depth-ready{transform:perspective(1200px) rotateX(var(--card-rx,0deg)) rotateY(var(--card-ry,0deg)) translateY(-2px);transition:transform .25s ease}
+.value-card,.owner-card,.community-panel,.project-card,.feature-card,.community-card,.update-card{background:#050505;border-color:#262626;box-shadow:inset 0 1px rgba(255,255,255,.035),0 18px 50px rgba(0,0,0,.25)}
+.value-card::before,.project-card::before,.feature-card::before,.community-card::before{opacity:.08}
+.value-card:hover,.project-card:hover,.feature-card:hover,.community-card:hover{border-color:#555;transform:translateY(-4px)}
+.intro-strip{background:#000;border-color:#222}
+.strip-track{background:#000}
+.section,.owner-section,.community-section,.page-section{background:#000}
+.section-heading h2,.owner-heading h2,.page-section-heading h2{color:#f4f4f2}
+.section-number,.section-kicker,.eyebrow{color:#929292;text-shadow:none}
+.hero-copy,.studio-copy,.inner-lead,.page-section-heading>p{color:#a0a0a0}
+.button{border-color:#4a4a4a}
+.button-outline:hover{background:#f4f4f2;color:#000}
+.community-panel{background:#050505}
+.site-footer{background:#000;border-color:#222}
+.site-footer::before{display:none}
+.cursor-follower{display:none!important}
+.scroll-progress{background:#f4f4f2}
+.inner-hero{background:#000}
+.inner-hero h1 span{color:#777}
+.inner-kicker{color:#8e8e8e}
+.status-pill{background:#111;border-color:#383838}
+.accent-toggle{background:#050505;border-color:#353535}
+@media(max-width:760px){.hero{padding-block:76px}.hero-grid{gap:38px}.hero-image-frame{width:100%}h1{font-size:clamp(3.25rem,13vw,5.2rem)}}
+@media(prefers-reduced-motion:reduce){.tilt-card.depth-ready{transform:none!important}}

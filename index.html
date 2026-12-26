@@ -12,16 +12,12 @@
   <link rel="icon" type="image/png" href="Logix.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <link rel="stylesheet" href="styles.css">
-    <script src="script.js" defer></script>
-    <script src="snow.js" defer></script>
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <canvas id="snow-canvas" aria-hidden="true"></canvas>
-  <button class="snow-toggle" id="snow-toggle" type="button" aria-pressed="true" aria-label="Pause snowfall"><span class="snow-toggle-icon" aria-hidden="true">✳</span><span class="snow-toggle-label">SNOW ON</span></button>
-  <div class="snow-hint" id="snow-hint" role="status" aria-live="polite">Let it snow. Drag a deep snow pile to make a snowball, then release to throw it.</div>
   <div class="scroll-progress" aria-hidden="true"></div>
   <div class="cursor-follower" aria-hidden="true"><img src="https://static.thenounproject.com/png/4670256-200.png" alt=""></div>
   <div class="page-noise" aria-hidden="true"></div>
@@ -29,10 +25,11 @@
     <nav class="nav container" aria-label="Main navigation">
       <a class="wordmark" href="#home" aria-label="LOGIX home">LOGIX<span>.</span></a>
       <div class="nav-links" id="nav-links">
-        <a href="#studio">Studio</a>
+        <a href="studio.html">Studio</a>
         <a href="games.html">Games</a>
         <a href="updates.html">Updates</a>
         <a href="community.html">Community</a>
+        <a href="contact.html">Contact</a>
         <a href="#owner">Owner</a>
       </div>
       <div class="accent-picker">
@@ -60,7 +57,7 @@
       <div class="container hero-grid">
         <div class="hero-content reveal">
           <div class="eyebrow"><span></span> VR game development studio</div>
-          <h1>Made for<br>the love of<br><span class="title-outline title-3d" data-text="games.">games.</span></h1>
+          <h1>Made for<br>the love of<br><span class="title-outline">games.</span></h1>
           <p class="hero-copy">LOGIX is an independent game studio making original games and interactive experiences. Small team, hands-on development, and a soft spot for the details players remember.</p>
           <div class="hero-actions">
             <a class="button button-outline magnetic" href="#studio">Meet the studio</a>
@@ -74,7 +71,6 @@
             <img class="hero-image" src="Logix.png" alt="LOGIX LX monogram in white against a black monochrome textured background">
             <div class="image-caption"><span>Built around ideas.</span><span>Black · White · Form</span></div>
           </div>
-          <div class="hero-cube-wrap" aria-hidden="true"><div class="hero-cube"><span class="cube-face cube-front">LX</span><span class="cube-face cube-back"></span><span class="cube-face cube-right"></span><span class="cube-face cube-left"></span><span class="cube-face cube-top"></span><span class="cube-face cube-bottom"></span></div><i class="cube-orbit cube-orbit-a"></i><i class="cube-orbit cube-orbit-b"></i></div>
           <div class="visual-index">LX<span> / 001</span></div>
         </div>
       </div>
@@ -98,7 +94,7 @@
     <section class="section" id="studio">
       <div class="container">
         <div class="section-heading reveal">
-          <div><div class="section-kicker">01 / The studio</div><h2>Small team energy.<br><span class="muted-heading text-outline-fill">Built to play.</span></h2></div>
+          <div><div class="section-kicker">01 / The studio</div><h2>Small team energy.<br><span class="muted-heading">Built to play.</span></h2></div>
           <div class="section-number">WHO WE ARE <span>↘</span></div>
         </div>
         <div class="studio-grid reveal">
@@ -158,7 +154,7 @@
       </div>
       <div class="footer-column">
         <span class="footer-heading">EXPLORE</span>
-        <a href="#studio">The studio</a>
+        <a href="studio.html">The studio</a>
         <a href="games.html">Games & projects</a>
         <a href="updates.html">Development updates</a>
         <a href="community.html">Community</a>
