@@ -59,7 +59,7 @@
   };
 
   function scanSurfaces() {
-    const nodes = document.querySelectorAll("header, main section, footer, main article, main h1, main h2, main h3, main img, main button, main a, .value-card, .owner-card, .community-panel, .hero-image-frame, .image-topline, .image-caption, .strip-item");
+    const nodes = document.querySelectorAll("main img, main button, .value-card, .owner-card, .community-panel, .hero-image-frame, .image-topline, .image-caption");
     const next = [];
     const seen = new Set();
     for (const el of nodes) {
