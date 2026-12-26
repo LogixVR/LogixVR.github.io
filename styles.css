@@ -1379,3 +1379,26 @@ body.snow-dragging,body.snow-dragging * { user-select:none !important; -webkit-u
 @media (prefers-reduced-motion:reduce) {
   .hero-cube,.text-outline-fill { animation:none; }
 }
+
+
+/* Snowball physics and pointer-reactive LOGIX cube */
+.hero-cube-wrap {
+  transform: translate3d(var(--cube-follow-x,0px),var(--cube-follow-y,0px),0)
+    rotateX(var(--cube-follow-rx,0deg)) rotateY(var(--cube-follow-ry,0deg));
+  transition: transform .32s cubic-bezier(.2,.7,.2,1);
+  will-change: transform;
+}
+.hero-cube-wrap::after {
+  content:"";
+  position:absolute;
+  inset:8%;
+  border-radius:50%;
+  pointer-events:none;
+  background:radial-gradient(ellipse,rgba(255,255,255,.055),transparent 68%);
+  filter:blur(14px);
+}
+#snow-canvas { contain:strict; }
+body.snow-dragging { cursor:grabbing !important; }
+@media (prefers-reduced-motion:reduce) {
+  .hero-cube-wrap { transform:none !important; transition:none !important; }
+}
