@@ -66,8 +66,16 @@
       pile.y = zone.y;
       pile.width = zone.width;
     }
+    let cursorPile = piles.find((item) => item.element === document.body);
+    if (!cursorPile) {
+      cursorPile = { element: document.body, x: pointer.x - 14, y: pointer.y + 2, width: 28, amount: 0, drift: 0 };
+      piles.push(cursorPile);
+    }
+    cursorPile.x = pointer.x - 14;
+    cursorPile.y = pointer.y + 2;
+    cursorPile.width = 28;
     for (let i = piles.length - 1; i >= 0; i--) {
-      if (!piles[i].element.isConnected) piles.splice(i, 1);
+      if (piles[i].element !== document.body && !piles[i].element.isConnected) piles.splice(i, 1);
     }
   }
 
@@ -147,7 +155,7 @@
       flake.y += flake.vy * dt;
       if (pointer.active && Math.hypot(flake.x - pointer.x, flake.y - pointer.y) < 20) {
         const cursorPile = piles.find((pile) => pile.element === document.body);
-        if (cursorPile) cursorPile.amount = Math.min(42, cursorPile.amount + .08);
+        if (cursorPile) cursorPile.amount = Math.min(42, cursorPile.amount + .18);
       }
       let landed = false;
       for (const zone of zones) {
