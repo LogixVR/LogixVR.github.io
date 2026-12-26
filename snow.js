@@ -14,7 +14,7 @@
   const gifts = [];
   const sparks = [];
   const isDecember = new Date().getMonth() === 11;
-  const isChristmasDay = isDecember && new Date().getDate() === 25;
+  const isChristmasDay = isDecember;
   let heldGift = null;
   let giftSpawnBank = 0;
   const pointer = { x: -1000, y: -1000, px: -1000, py: -1000, down: false, speed: 0 };
@@ -191,7 +191,7 @@
       const hit=collideFlake(f);if(hit){addMass(hit.s,hit.i,.09+f.r*.12);flakes.splice(i,1);}
       else if(f.y>height+20||f.x<-50||f.x>width+50)flakes.splice(i,1);
     }
-    if(isChristmasDay){giftSpawnBank+=dt;while(giftSpawnBank>7&&gifts.length<MAX_GIFTS){gifts.push(makeGift());giftSpawnBank-=7;}}
+    if(isDecember){giftSpawnBank+=dt;while(giftSpawnBank>7&&gifts.length<MAX_GIFTS){gifts.push(makeGift());giftSpawnBank-=7;}}
     for(let i=gifts.length-1;i>=0;i--){const g=gifts[i];if(g===heldGift)continue;g.age+=dt;g.vy+=310*dt;g.vx*=Math.pow(.995,dt*60);g.x+=g.vx*dt;g.y+=g.vy*dt;g.rot+=g.spin*dt;if(g.y+g.size*.55>height-2){g.y=height-g.size*.55;g.vy*=-.42;g.vx*=.86;}if(g.x<g.size||g.x>width-g.size){gifts.splice(i,1);explodeGift(g);}}
     for(let i=balls.length-1;i>=0;i--){
       const b=balls[i];b.vy+=680*dt;b.vx*=Math.pow(.992,dt*60);b.vy*=Math.pow(.999,dt*60);
@@ -241,7 +241,7 @@
     if(!enabled){flakes.length=0;balls.length=0;gifts.length=0;sparks.length=0;surfaces.forEach(s=>s.mass.fill(0));brush=null;heldGift=null;document.body.classList.remove("snow-dragging");}
   };
   if(!isDecember){enabled=false;toggle.hidden=true;canvas.hidden=true;}
-  if(!isChristmasDay){gifts.length=0;}
+  
   toggle.addEventListener("click",()=>setEnabled(!enabled));
   addEventListener("resize",resize,{passive:true});
   addEventListener("scroll",scanSurfaces,{passive:true});
@@ -253,7 +253,7 @@
   },{passive:true});
   addEventListener("pointerdown",e=>{
     if(!enabled||e.button!==0||e.target.closest(".snow-toggle,.snow-hint,input,textarea,select,button,a"))return;
-    if(isChristmasDay){const gift=gifts.find(g=>Math.hypot(e.clientX-g.x,e.clientY-g.y)<g.size*1.45);if(gift){e.preventDefault();e.stopPropagation();heldGift=gift;gift.held=true;gift.vx=0;gift.vy=0;document.body.classList.add("snow-dragging");return;}}
+    if(isDecember){const gift=gifts.find(g=>Math.hypot(e.clientX-g.x,e.clientY-g.y)<g.size*1.45);if(gift){e.preventDefault();e.stopPropagation();heldGift=gift;gift.held=true;gift.vx=0;gift.vy=0;document.body.classList.add("snow-dragging");return;}}
     const nearby=findSurfaceAt(e.clientX,e.clientY,28);
     if(!nearby||nearby.s.mass[nearby.i]<.6)return;
     e.preventDefault();e.stopPropagation();
