@@ -12,7 +12,7 @@
   const particles = [];
   const piles = [];
   const throws = [];
-  const maxParticles = 190;
+  const maxParticles = 650;
   const pointer = { x: -1000, y: -1000, px: -1000, py: -1000, active: false };
   let width = 0;
   let height = 0;
@@ -83,8 +83,8 @@
     if (particles.length >= maxParticles) return;
     particles.push({
       x: random(-10, width + 10), y: random(-height * .2, -8),
-      r: random(1.1, 3.1), vy: random(35, 95), vx: random(-13, 13),
-      sway: random(.5, 2.4), phase: random(0, Math.PI * 2), alpha: random(.48, .92)
+      r: random(1.2, 3.8), vy: random(42, 125), vx: random(-20, 20),
+      sway: random(.8, 3.2), phase: random(0, Math.PI * 2), alpha: random(.48, .92)
     });
   };
 
@@ -92,7 +92,7 @@
     for (let i = piles.length - 1; i >= 0; i--) {
       const pile = piles[i];
       if (pile.amount < 9) continue;
-      const top = pile.y - Math.min(20, pile.amount * .19);
+      const top = pile.y - Math.min(34, pile.amount * .25);
       if (x >= pile.x && x <= pile.x + pile.width && y >= top - 10 && y <= pile.y + 9) return pile;
     }
     return null;
@@ -100,7 +100,7 @@
 
   const drawPile = (pile) => {
     if (pile.amount < 1 || pile.y < -24 || pile.y > height + 20) return;
-    const mound = Math.min(21, pile.amount * .19);
+    const mound = Math.min(34, pile.amount * .25);
     const left = pile.x + 3;
     const right = pile.x + pile.width - 3;
     const top = pile.y - mound;
@@ -116,7 +116,7 @@
     context.fill();
     context.shadowBlur = 0;
     context.fillStyle = "rgba(255,255,255,.9)";
-    const dots = Math.min(28, Math.floor(pile.amount / 2));
+    const dots = Math.min(64, Math.floor(pile.amount / 1.5));
     for (let i = 0; i < dots; i++) {
       const dx = left + ((i * 37) % Math.max(1, pile.width - 8)) + 4;
       const dy = top + ((i * 13) % Math.max(2, mound));
@@ -146,7 +146,7 @@
   const update = (dt) => {
     if (!enabled) return;
     spawnClock += dt;
-    while (spawnClock > .055) { spawn(); spawnClock -= .055; }
+    while (spawnClock > .018) { spawn(); spawnClock -= .018; }
 
     for (let i = particles.length - 1; i >= 0; i--) {
       const flake = particles[i];
@@ -155,13 +155,13 @@
       flake.y += flake.vy * dt;
       if (pointer.active && Math.hypot(flake.x - pointer.x, flake.y - pointer.y) < 20) {
         const cursorPile = piles.find((pile) => pile.element === document.body);
-        if (cursorPile) cursorPile.amount = Math.min(42, cursorPile.amount + .18);
+        if (cursorPile) cursorPile.amount = Math.min(90, cursorPile.amount + .48);
       }
       let landed = false;
       for (const zone of zones) {
         if (flake.x >= zone.x && flake.x <= zone.x + zone.width && flake.y + flake.r >= zone.y && flake.y <= zone.y + 8) {
           const pile = piles.find((item) => item.element === zone.element);
-          if (pile) pile.amount = Math.min(120, pile.amount + .36);
+          if (pile) pile.amount = Math.min(180, pile.amount + .72);
           landed = true;
           break;
         }
@@ -280,7 +280,7 @@
       });
     } else {
       const nearest = piles.find((pile) => pile.width > 0 && event.clientX >= pile.x && event.clientX <= pile.x + pile.width);
-      if (nearest) nearest.amount = Math.min(120, nearest.amount + ball.amount);
+      if (nearest) nearest.amount = Math.min(180, nearest.amount + ball.amount);
     }
   });
 
