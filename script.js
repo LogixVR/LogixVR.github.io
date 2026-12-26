@@ -92,8 +92,8 @@ if (finePointer && !reduceMotion) {
   const animateCursor = () => {
     const dx = pointerX - cursorX;
     const dy = pointerY - cursorY;
-    cursorX += dx * 0.32;
-    cursorY += dy * 0.32;
+    cursorX += dx * 0.22;
+    cursorY += dy * 0.22;
     velocityX = velocityX * 0.68 + (pointerX - previousX) * 0.32;
     velocityY = velocityY * 0.68 + (pointerY - previousY) * 0.32;
     previousX = pointerX;
@@ -108,7 +108,7 @@ if (finePointer && !reduceMotion) {
     const finalSquash = idle ? 1 : squash;
 
     cursor.style.transform = `translate3d(${cursorX - 17}px,${cursorY - 17}px,0)`;
-    cursorImage.style.transform = `rotate(${direction}deg) scale(${finalStretch * hoverScale},${finalSquash * hoverScale})`;
+    cursorImage.style.transform = `rotate(${direction + 180}deg) scale(${finalStretch * hoverScale},${finalSquash * hoverScale})`;
     animationFrame = requestAnimationFrame(animateCursor);
   };
 
@@ -574,6 +574,43 @@ mainNavLinks.forEach((link, index) => {
       event.preventDefault();
       target.scrollIntoView({ behavior: motionOK ? "smooth" : "auto", block: "start" });
       history.replaceState(null, "", link.getAttribute("href"));
+    });
+  });
+})();
+
+
+// Extra tactile feedback: click ripples, magnetic links, and card spotlights.
+(() => {
+  const motionOK = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+  if (!motionOK) return;
+  document.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "touch" || event.target.closest("input,textarea,select")) return;
+    const ripple = document.createElement("span");
+    ripple.className = "interaction-ripple";
+    ripple.style.left = event.clientX + "px";
+    ripple.style.top = event.clientY + "px";
+    document.body.appendChild(ripple);
+    ripple.addEventListener("animationend", () => ripple.remove(), { once:true });
+  }, { passive:true });
+  if (finePointer) {
+    document.querySelectorAll(".feature-card,.project-card,.community-card,.value-card,.owner-card").forEach((card) => {
+      card.addEventListener("pointermove", (event) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--spot-x", (event.clientX - rect.left) + "px");
+        card.style.setProperty("--spot-y", (event.clientY - rect.top) + "px");
+      });
+    });
+  }
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        const original = button.textContent;
+        button.textContent = "Copied";
+        button.classList.add("is-copied");
+        setTimeout(() => { button.textContent = original; button.classList.remove("is-copied"); }, 1400);
+      } catch {}
     });
   });
 })();
