@@ -1,5 +1,5 @@
 const yearElement = document.getElementById("year");
-yearElement.textContent = new Date().getFullYear();
+if (yearElement) yearElement.textContent = new Date().getFullYear();
 
 const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.getElementById("nav-links");
