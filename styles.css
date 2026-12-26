@@ -1417,3 +1417,7 @@ body.snow-dragging { cursor:grabbing !important; }
 .update-list{display:grid;grid-template-columns:1fr;gap:14px}.update-card{min-height:0;display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:start}.update-date{color:var(--dim);font-size:10px;letter-spacing:.14em;text-transform:uppercase}.update-card h3{margin:0 0 8px;font-size:19px}.page-cta{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:36px;padding-top:26px;border-top:1px solid var(--line)}.page-cta p{margin:0;color:var(--muted);font-size:13px}.page-footer-links{display:flex;gap:18px;flex-wrap:wrap}.page-footer-links a{color:var(--muted);font-size:11px}.page-footer-links a:hover{color:#fff}
 @media(max-width:760px){.feature-grid,.community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discord-panel{align-items:flex-start;flex-direction:column}}
 @media(max-width:560px){.inner-page{padding-top:82px}.inner-hero{padding:64px 0 54px}.page-section{padding:54px 0}.page-section-heading{align-items:flex-start;flex-direction:column}.project-grid,.feature-grid,.community-grid{grid-template-columns:1fr}.update-card{grid-template-columns:1fr;gap:10px}.page-cta{align-items:flex-start;flex-direction:column}}
+
+/* Christmas present bombs */
+#snow-canvas[hidden],.snow-toggle[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.snow-toggle{display:none!important}}
